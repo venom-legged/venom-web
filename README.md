@@ -4,14 +4,14 @@ A static, no-backend site for the 12-DOF quadruped Venom: kinematics, gaits, ter
 Plain HTML, CSS and ES modules; three.js 0.170.0 is vendored in `vendor/` (MIT, licence included).
 
 **Credit.** The inverse kinematics and the robot code are from the Venom project (2018). The site explains that work and does not claim the original derivation. The site and the simulation model were built with AI assistance (Claude).
-Licence: MIT, as the repository.
+Licence: MIT. The robot code, simulation and CAD live in the main Venom repository; this repo is only the site.
 
 ## Run locally
 
 ES modules and the GLB need an HTTP server (not `file://`):
 
 ```bash
-cd web && python3 -m http.server 8077
+python3 -m http.server 8077
 ```
 
 Then open <http://localhost:8077/>.
@@ -31,24 +31,15 @@ Then open <http://localhost:8077/>.
 | `ik.js`, `constants.js` | shared kinematics port; **generated** constants |
 | `rig.js`, `playsim.js`, `ui.js`, `widgets.js`, `hero.js`, `dotpad.js` | 3D rig, kinematic walker, page chrome, gauges, hero |
 | `assets/` | rigged CAD (`venom.glb`), photos, hardware footage and simulation clips |
-| `tools/`, `verify/` | generators for `constants.js`, the GLB and `physics.json`; Python-vs-JS cross-check |
+| `tools/`, `verify/` | generator scripts and cross-check, kept for reference; run from the main repo |
 
 Autoplay videos load only while on screen. Keep clips short, and give each a poster.
 
 ## Regenerating
 
-Run from the repository root with the project venv.
-
-```bash
-.venv/bin/python web/tools/export_constants.py   # reads src/ and sim/, writes web/constants.js
-.venv/bin/python web/tools/build_glb.py          # writes web/assets/venom.glb
-.venv/bin/python web/verify/crosscheck.py        # regenerates vectors, runs node, writes verify/result.txt
-```
-
-**Meshes.** `build_glb.py` takes the part list and colours from `sim/visual_parts.manifest()` and the STL files in `model/meshes/vis/`.
-It splits them into one node per link (`trunk`, `hip`, `femur`, `tibia`, per leg) in that link's own frame, so the sim's joint frames are the rig.
-Units are cm, and it asserts that the four legs are identical. The GLB has no normals; the page uses flat shading.
-Leg mounting and mirroring follow `sim/venom_model.py`.
+`constants.js`, `assets/venom.glb` and `assets/physics.json` are generated from the robot code, simulation and CAD in the main Venom repository, and committed here.
+The generators (`tools/`) and the Python-vs-JS cross-check (`verify/`) still live in the main repo, since they import its code. Run them from there, pointing at a checkout of this repo.
+See the main repo's README for the exact commands.
 
 ## Verification
 
