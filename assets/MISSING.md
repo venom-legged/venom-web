@@ -1,13 +1,9 @@
-# Videos to re-add
+# Restored videos
 
-These clips are referenced by the pages but are not in the repo (they were never committed, and the local copies were lost in the split from the main repo). Posters (`.jpg`) are present. Drop the files in at these paths and delete this list.
+The original clips were never committed and the local copies were lost in the split from the main repo. They have since been rebuilt:
 
-Real robot (the five `assets/video/venom_*.mp4` clips were restored from the phone originals in Downloads):
-- assets/video/real/plaza_a.mp4
-- assets/video/real/tall_a.mp4
-- assets/video/real/tilt_a.mp4
-- assets/video/real/trot_a.mp4
+- `assets/video/venom_*.mp4`: re-encoded from the phone originals.
+- `assets/video/real/*.mp4`: cut and re-encoded from the phone originals. Each source clip was found by comparing frames with the poster `.jpg` next to it; the start of each clip is the poster frame, and lengths follow the durations on the pages. The weakest matches are `step_a` (the three cloth-slope takes look alike, so a/b/c may be swapped), `bench_a` and `plaza_b`.
+- `assets/img/*.mp4`: simulation clips re-rendered from the main repo, see `SIM_CLIPS.md`.
 
-Simulation: all 14 clips under `assets/img/` (`sim_*.mp4`, `terr_*.mp4`) were re-rendered with `sim/run_gait.py` in the main repo. The commands are in `assets/SIM_CLIPS.md`.
-
-Other clips may also be missing: check every `.mp4` reference in `*.html` and `js/*.js` against `assets/`.
+Nothing is known to be missing. To check, compare every `.mp4` named in `*.html` and `js/*.js` with the files under `assets/`.
