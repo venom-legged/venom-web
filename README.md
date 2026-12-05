@@ -1,5 +1,7 @@
 # Venom website
 
+**Live site: <https://venom-legged.github.io/venom-web/>**
+
 A static, no-backend site for the 12-DOF quadruped Venom: kinematics, gaits, terrain, the MuJoCo model and a sim-to-real comparison, driven by the real CAD model.
 Plain HTML, CSS and ES modules; three.js 0.170.0 is vendored in `vendor/` (MIT, licence included).
 
