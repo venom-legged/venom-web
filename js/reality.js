@@ -19,7 +19,7 @@ export const SCENARIOS = [
   {
     id: "open", name: "Open ground", date: "Jul 2019 · outdoors",
     real: [R("plaza_a", "Take 1", 18), R("plaza_b", "Take 2", 14), R("plaza_c", "Take 3", 15), R("plaza_d", "Take 4", 5)],
-    sim: [S("terr_gravel", "8 cm gravel field", "Gravel"), S("terr_hill", "Bumpy 10° hill", "Hill"), S("terr_blocks", "Blocks", "Blocks")],
+    sim: [S("terr_gravel_top", "8 cm gravel field, top view", "Gravel"), S("terr_hill_top", "Bumpy 10° hill, top view", "Hill"), S("terr_blocks_top", "Blocks, top view", "Blocks")],
     notes: [
       ["Hardware", "Granite paving beside a kerb, walking on rubber balloon feet."],
       ["Simulation", "Seeded height maps: bumps, blocks, a hill and a 4 × 4 m gravel field, walked with the unmodified code."],
@@ -112,7 +112,6 @@ export function playInView(vs) {
   vs.forEach((v) => io.observe(v));
 }
 
-const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 function mkVideo(label) { const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.setAttribute("aria-label", label); return v; }
 
@@ -138,12 +137,6 @@ function buildStage(sc) {
   const wipe = el("input", "rc-wipe-in"); wipe.type = "range"; wipe.min = 0; wipe.max = 100; wipe.value = 50; wipe.setAttribute("aria-label", "Wipe between real and simulation");
   wipe.addEventListener("input", () => stage.style.setProperty("--x", wipe.value + "%")); stage.style.setProperty("--x", "50%"); stage.append(wipe);
 
-  const ctl = el("div", "rc-ctl");
-  const play = el("button", "rc-play", "❚❚"); play.type = "button"; play.setAttribute("aria-label", "Pause both");
-  const scrub = el("input", "rc-scrub"); scrub.type = "range"; scrub.min = 0; scrub.max = 1000; scrub.value = 0; scrub.setAttribute("aria-label", "Scrub both clips together");
-  const time = el("span", "rc-time", "0:00");
-  ctl.append(play, scrub, time);
-
   let ri = 0, si = 0, paused = false, visible = false;
   const load = (v, k, sub) => { v.poster = k.poster; v.src = k.src; sub.textContent = k.label + (k.s ? ` · ${k.s} s` : ""); };
   const rate = () => { if (R.v.duration && S.v.duration) S.v.playbackRate = Math.min(4, Math.max(0.25, S.v.duration / R.v.duration)); };
@@ -154,23 +147,19 @@ function buildStage(sc) {
   R.v.addEventListener("loadedmetadata", () => { rate(); });
   S.v.addEventListener("loadedmetadata", () => { rate(); });
   load(R.v, sc.real[0], R.sub); load(S.v, sc.sim[0], S.sub);
-  // the real clip is the clock: the simulation follows it on the same 0..1 timeline, so both start, loop and scrub together
+  // the real clip is the clock: the simulation follows it on the same 0..1 timeline, so both start and loop together
   const tick = () => {
     requestAnimationFrame(tick);
     if (!visible || !R.v.duration || !S.v.duration) return;
     const p = R.v.currentTime / R.v.duration;
-    if (!scrub.matches(":active")) { scrub.value = p * 1000; scrub.style.setProperty("--p", p * 100 + "%"); }
-    time.textContent = `${fmt(R.v.currentTime)} / ${fmt(R.v.duration)}`;
     if (!paused && Math.abs(S.v.currentTime / S.v.duration - p) > 0.04) S.v.currentTime = p * S.v.duration;
   };
   tick();
-  scrub.addEventListener("input", () => { const p = scrub.value / 1000; scrub.style.setProperty("--p", p * 100 + "%"); if (R.v.duration) R.v.currentTime = p * R.v.duration; if (S.v.duration) S.v.currentTime = p * S.v.duration; });
-  play.addEventListener("click", () => { paused = !paused; play.textContent = paused ? "▶" : "❚❚"; play.setAttribute("aria-label", paused ? "Play both" : "Pause both"); paused ? stop() : go(); });
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; visible ? go() : stop(); }, { threshold: 0.35 }).observe(stage);
   const takes = el("div", "rc-takerow");
   if (sc.real.length > 1) takes.append(takesRow(sc.real, "Real", pickR));
   if (sc.sim.length > 1) takes.append(takesRow(sc.sim, "Sim", pickS));
-  return { stage, ctl, takes };
+  return { stage, takes };
 }
 
 export function mountReality(root, scenarios = SCENARIOS) {
@@ -185,10 +174,10 @@ export function mountReality(root, scenarios = SCENARIOS) {
   const show = (sc) => {
     tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.id === sc.id));
     panel.replaceChildren();
-    const { stage, ctl, takes } = buildStage(sc); stage.dataset.mode = mode;
+    const { stage, takes } = buildStage(sc); stage.dataset.mode = mode;
     const meta = el("p", "rc-meta", `<b>${sc.name}</b> · hardware footage from ${sc.date}`);
     const notes = el("div", "results-notes"); sc.notes.forEach(([b, t]) => notes.append(el("div", "", `<b>${b}</b><span>${t}</span>`)));
-    panel.append(meta, stage, ctl, takes, notes);
+    panel.append(meta, stage, takes, notes);
   };
   scenarios.forEach((sc) => { const b = el("button", "", sc.name); b.type = "button"; b.dataset.id = sc.id; b.setAttribute("role", "tab"); b.addEventListener("click", () => show(sc)); tabs.append(b); });
   modes.addEventListener("click", (e) => {

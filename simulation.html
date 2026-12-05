@@ -6,7 +6,7 @@
 <title>Venom — Simulation</title>
 <meta name="description" content="MuJoCo simulation and Sim2Real model notes for the Venom quadruped.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=161">
+<link rel="stylesheet" href="./css/style.css?v=163">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/s4.js": "./js/s4.js?v=141" } }</script>
 </head>
 <body>
@@ -59,12 +59,6 @@
       <a class="use" href="gait.html"><b>Gaits</b><span>Four gaits tried: creep, trot, spot rotate, dynamic creep.</span><em>See the gaits →</em></a>
       <a class="use" href="simulation-results.html#payload"><b>Payload</b><span>Loaded runs against the real robot's mass of 1.82 kg.</span><em>See payload tests →</em></a>
       <a class="use" href="simulation-results.html"><b>Sim vs real</b><span>The same gait, side by side with the hardware footage.</span><em>See the comparison →</em></a>
-    </div>
-    <div class="sim-head proof-head"><span class="step-tag">Trust</span><h2>How we know it's right</h2></div>
-    <div class="stats three" aria-label="Verification">
-      <div><b>3,222</b><span>IK test points checked against the original code: 0 mismatches</span></div>
-      <div><b>100</b><span>gait-to-gait switches, all verified</span></div>
-      <div><b>0</b><span>falls or servo clamps in the headless runs</span></div>
     </div>
   </section>
   <section id="modelling" class="sim-part">

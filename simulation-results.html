@@ -6,7 +6,7 @@
 <title>Venom — Sim 2 Real</title>
 <meta name="description" content="MuJoCo simulation results for the Venom quadruped: gaits, terrain evidence and benchmark numbers.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=161">
+<link rel="stylesheet" href="./css/style.css?v=163">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/s4.js": "./js/s4.js?v=141" } }</script>
 </head>
 <body>
@@ -44,7 +44,6 @@
   <a href="#hardware">Footage</a>
   <a href="#measured">Calibration</a>
   <a href="#robust">Robustness</a>
-  <a href="#next">Next</a>
 </div></nav>
 
 <main class="wrap tab-page">
@@ -97,7 +96,7 @@
     <p class="rob-note">Cycle times come from autocorrelation of footage motion, checked against sim clips with known timing. Real creep clips are weakly periodic, so that gap stays unresolved.</p>
   </div>
   <div class="sim-block" id="robust">
-    <div class="sim-head"><span class="step-tag">Robustness</span><h2>How fragile is it?</h2>
+    <div class="sim-head"><span class="step-tag">Robustness</span> <span class="only-sim" title="No hardware data in this section">Simulation only</span><h2>How fragile is it?</h2>
       <p>Goal reached, by foot friction (μ). 252 runs; ramp and gravel rows vary IMU noise seed or terrain layout.</p></div>
     <table class="rob">
       <thead><tr><th></th><th>μ 0.4</th><th>μ 0.8</th><th>μ 1.5 (default)</th><th>μ 2.0</th></tr></thead>
@@ -114,7 +113,7 @@
     <p class="rob-note">Friction decides the climb: nothing climbs at μ 0.4. Doubled sensor noise hurts at μ 1.5 (14/20). Stairs are deterministic, so n = 1. The 5 cm stairs only work at the default friction.</p>
   </div>
   <div class="sim-block" id="payload">
-    <div class="sim-head"><span class="step-tag">Payload</span><h2>Payload</h2>
+    <div class="sim-head"><span class="step-tag">Payload</span> <span class="only-sim" title="No hardware data in this section">Simulation only</span><h2>Payload</h2>
       <p>Creep for 20 s with a virtual payload. Real robot with payload: 1.82 kg.</p></div>
     <div class="results-wrap"><table class="results-tbl">
       <thead><tr><th>Payload</th><th>Total mass</th><th>Creep speed</th><th>Peak tilt</th><th>Body height</th><th>Result</th></tr></thead>
@@ -135,35 +134,6 @@
 
   
 
-  <div class="sim-block" id="next">
-    <div class="sim-head"><span class="step-tag">Next</span><h2>Further hardware tests</h2></div>
-    <ol class="hwtests">
-      <li>Walk with 1, 2 and 3 kg to find the real payload limit (sim collapses at 4 kg).</li>
-      <li>Log the IMU on a 15° ramp and compare tilt with the sim's 8–12°.</li>
-      <li>Time ten creep cycles on a flat floor to pin down the creep gap.</li>
-    </ol>
-  </div>
-  <div class="sim-block" id="run">
-    <div class="sim-head"><span class="step-tag">Reproduce</span><h2>Run it yourself</h2>
-      <p>The unmodified robot code runs in MuJoCo.</p></div>
-    <div class="code-grid">
-      <pre class="codeblock"><code># autonomous walk to a goal over 8 cm gravel
-.venv/bin/python sim/demo.py
-
-# one gait on a 10° slope, with the viewer
-.venv/bin/mjpython sim/run_gait.py \
-  --gait creep_dyn --slope 10 --on-slope --view
-
-# keyboard driving
-.venv/bin/python sim/teleop.py --terrain gravel --rough 6 --tall</code></pre>
-      <div class="stat-col">
-        <div class="calc-stat"><span>Headless demo tests</span><b>~30 s</b><em>10 cores · no clamps, no falls</em></div>
-        <div class="calc-stat"><span>Gait-to-gait switches</span><b>100</b><em>all verified</em></div>
-        <div class="calc-stat"><span>IK vs model</span><b>full workspace</b><em>foot positions within servo travel</em></div>
-      </div>
-    </div>
-    <p class="links"><a href="https://github.com/venom-legged/Venom/tree/main/sim">Simulation source →</a><a href="https://github.com/venom-legged/Venom/tree/main/model">URDF · MJCF · GLB →</a></p>
-  </div>
   </section>
 </main>
 

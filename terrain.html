@@ -6,7 +6,7 @@
 <title>Venom — Terrain</title>
 <meta name="description" content="Terrain adaptation and body-levelling concepts for the Venom quadruped.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=161">
+<link rel="stylesheet" href="./css/style.css?v=163">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/playsim.js": "./js/playsim.js?v=141", "./js/groundmesh.js": "./js/groundmesh.js?v=141" } }</script>
 </head>
 <body>
@@ -131,7 +131,7 @@
       <div class="lim"><b>Levelling reach</b><span>Stance height can only change by 6 cm per leg, so levelling covers about 10°. It also needs the IMU signs set right.</span></div>
       
     </div>
-    <p class="links"><a href="simulation-results.html">Sim 2 Real comparison →</a><a class="go-play" href="play.html">Try the terrains in Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6M9 6h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://github.com/venom-legged/Venom/tree/main/sim">Source: terrain_sweep.py →</a></p>
+    <p class="links"><a href="simulation-results.html">Sim 2 Real comparison →</a> <a href="play.html">Try the terrains in Play →</a> <a href="https://github.com/venom-legged/Venom/blob/main/sim/terrain_sweep.py">Source: terrain_sweep.py →</a></p>
   </div>
 </main>
 
@@ -144,7 +144,7 @@
 
 <script type="module">import { initChrome } from "./js/ui.js?v=141"; initChrome(); import("./js/terrain.js?v=141").then((m) => m.init()).catch((e) => { const m = document.querySelector("#tw-stage .msg"); if (m) m.textContent = "Could not start: " + e.message; });</script>
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video[autoplay]").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });</script>
-<script type="module">import { mountReality, pick } from "./js/reality.js?v=142"; document.querySelectorAll("[data-reality]").forEach((el) => mountReality(el, pick(el.dataset.reality)));</script>
+<script type="module">import { mountReality, pick } from "./js/reality.js?v=144"; document.querySelectorAll("[data-reality]").forEach((el) => mountReality(el, pick(el.dataset.reality)));</script>
 <script type="module">import("./js/mascot.js?v=144").then((m) => m.initMascot("terrain")).catch((e) => console.error("mascot", e));</script>
 </body>
 </html>

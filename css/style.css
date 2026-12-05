@@ -392,8 +392,8 @@ input[type=range]::-webkit-slider-thumb { transition: transform .2s cubic-bezier
 .stage { contain: layout paint; }
 details.algebra > .eqblock { animation: openIn .35s cubic-bezier(.2,.7,.2,1); }
 @keyframes openIn { from { opacity: 0; transform: translateY(-6px); } }
-section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-#s3, #s4, #s5 { content-visibility: visible; }               /* sections with sticky 3D stages stay fully rendered */
+/* no content-visibility on sections: its paint containment hard-clipped card shadows and hover glows at the section edge */
+               /* sections with sticky 3D stages stay fully rendered */
 
 /* visible-but-calm ambient motion */
 .bg i { opacity: 1; }
@@ -968,13 +968,6 @@ canvas.pet { position: fixed; left: 0; top: 0; width: 210px; height: 210px; z-in
 .rc-stage[data-mode="wipe"] .rc-wipe-in { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 4; margin: 0; }
 .rc-stage[data-mode="wipe"] .photo-cap { z-index: 2; }
 .rc-stage[data-mode="wipe"] .rc-fig.sim .photo-cap { left: auto; right: 0; flex-direction: row-reverse; }
-.rc-ctl { display: flex; align-items: center; gap: .8rem; margin: .8rem auto 0; max-width: 52rem; }
-.rc-play { width: 2.2rem; height: 2.2rem; flex: none; border-radius: 50%; border: 0; background: var(--a); color: #fff; cursor: pointer; font-size: .8rem; }
-.rc-scrub { flex: 1; min-width: 0; -webkit-appearance: none; appearance: none; height: 4px; border-radius: 99px; background: linear-gradient(to right, var(--a) var(--p, 0%), rgba(255,255,255,.18) var(--p, 0%)); outline: none; cursor: pointer; }
-.rc-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--a), 0 2px 8px rgba(0,0,0,.5); }
-.rc-scrub::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--a); }
-.rc-scrub:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--a); }
-.rc-time { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rc-takerow { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-top: .8rem; }
 .rc-takes { display: flex; align-items: center; gap: .5rem; } .rc-takes em { font-style: normal; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .rc-take { width: 4.6rem; aspect-ratio: 16 / 9; border-radius: 10px; border: 0; padding: 0; cursor: pointer; background-size: cover; background-position: center; position: relative; opacity: .55; transition: opacity .2s, transform .2s; box-shadow: 0 0 0 1px var(--border); }
@@ -1128,7 +1121,6 @@ canvas.pet { position: fixed; left: 0; top: 0; width: 210px; height: 210px; z-in
 .rob tbody th { font-weight: 400; background: rgba(30,27,25,.62); border-radius: 14px 0 0 14px; } .rob tbody td { background: rgba(30,27,25,.62); font-variant-numeric: tabular-nums; } .rob tbody td:last-child { border-radius: 0 14px 14px 0; }
 .rob td.ok { color: #7fd8a0; } .rob td.part { color: #f5b642; } .rob td.no { color: #ff8a8a; }
 .rob-note { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
-.hwtests { margin: .8rem 0 0; padding-left: 1.1rem; font-weight: 300; color: #d8d3cb; line-height: 1.7; }
 
 .tile-play { grid-column: 1 / -1; aspect-ratio: 16 / 4; }
 @media (max-width: 520px) { .tile-play { aspect-ratio: 4 / 3; } }
@@ -1140,3 +1132,6 @@ canvas.pet { position: fixed; left: 0; top: 0; width: 210px; height: 210px; z-in
 @media (max-width: 520px) { .site-nav .nav-gh { display: none; } }
 
 header.top .links a .gh-ico { vertical-align: -2px; margin-right: .45rem; }
+
+.limits ~ .links a + a { margin-left: 1.4rem; }
+.only-sim { display: inline-block; margin-left: .5rem; padding: .12rem .65rem; border-radius: 999px; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; vertical-align: .08em; background: rgba(255,106,34,.22); box-shadow: 0 0 0 1px rgba(255,106,34,.45); color: #ffd4bd; }
