@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venom — Skins (prototype)</title>
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/playsim.js": "./js/playsim.js?v=141" } }</script>
+<style>
+  :root { --a: #ff6a22; --fg: #f1ede6; --muted: #a39d93; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #08090c; color: var(--fg); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+  .glass { background: rgba(18,16,15,.62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 40px rgba(0,0,0,.4); }
+  .top { position: fixed; left: 20px; top: 16px; display: flex; gap: .7rem; align-items: center; padding: .45rem .9rem .45rem .5rem; border-radius: 999px; }
+  .top a { color: var(--fg); text-decoration: none; font-size: .85rem; padding: .25rem .7rem; border-radius: 999px; }
+  .top a:hover { background: rgba(255,255,255,.08); }
+  .top b { font-weight: 400; letter-spacing: .02em; }
+  .top small { color: var(--a); text-transform: uppercase; letter-spacing: .08em; font-size: .68rem; }
+  .tools { position: fixed; right: 20px; top: 16px; display: flex; flex-direction: column; gap: .5rem; padding: .8rem 1rem; border-radius: 22px; min-width: 210px; font-size: .85rem; }
+  .tools .row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+  .tools label { color: var(--muted); }
+  .seg { display: inline-flex; padding: 2px; border-radius: 999px; background: rgba(255,255,255,.06); }
+  .seg button { font: inherit; font-size: .8rem; color: var(--muted); background: none; border: 0; padding: .25rem .75rem; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--a); color: #fff; }
+  input[type=range] { accent-color: var(--a); width: 110px; }
+  .dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: .7rem; max-width: calc(100vw - 24px); }
+  .blurb { text-align: center; padding: .55rem 1.1rem; border-radius: 18px; max-width: 46rem; }
+  .blurb h2 { margin: 0; font-size: 1.15rem; font-weight: 300; letter-spacing: .01em; }
+  .blurb p { margin: .15rem 0 0; color: var(--muted); font-size: .85rem; }
+  .cards { display: flex; gap: .6rem; padding: .5rem; border-radius: 24px; flex-wrap: wrap; justify-content: center; }
+  .card { font: inherit; color: var(--fg); background: rgba(255,255,255,.04); border: 0; border-radius: 18px; padding: .55rem .9rem .55rem .6rem; display: flex; gap: .65rem; align-items: center; cursor: pointer; box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: transform .2s, box-shadow .2s, background .2s; text-align: left; }
+  .card:hover { transform: translateY(-2px); background: rgba(255,255,255,.08); }
+  .card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--a); background: rgba(255,106,34,.12); }
+  .sw { width: 38px; height: 38px; border-radius: 12px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .card b { display: block; font-weight: 400; font-size: .95rem; }
+  .card span { color: var(--muted); font-size: .75rem; }
+  #msg { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  @media (max-width: 760px) { .tools { top: auto; bottom: 190px; right: 12px; min-width: 0; } .card span { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="msg">Loading the robot…</div></div>
+
+<div class="top glass"><a href="play.html">← Play</a><b>Venom skins</b><small>prototype</small></div>
+
+<div class="tools glass" aria-label="View settings">
+  <div class="row"><label>Motion</label><span class="seg" id="mode"><button data-v="stand" aria-pressed="true">Stand</button><button data-v="walk" aria-pressed="false">Walk</button></span></div>
+  <div class="row"><label>Auto-orbit</label><input type="checkbox" id="orbit" checked></div>
+  <div class="row"><label>Glow</label><input type="range" id="glow" min="0" max="2" step="0.05" value="1"></div>
+  <div class="row"><label>Quality</label><span class="seg" id="qual"><button data-v="high" aria-pressed="true">High</button><button data-v="light" aria-pressed="false">Light</button></span></div>
+  <div class="row"><label>Screenshot</label><button class="seg" id="shot" style="border:0;color:var(--fg);padding:.25rem .8rem;cursor:pointer;font:inherit;font-size:.8rem">Save PNG</button></div>
+</div>
+
+<div class="dock">
+  <div class="blurb glass"><h2 id="sk-name"></h2><p id="sk-desc"></p></div>
+  <div class="cards glass" id="cards"></div>
+</div>
+
+<script type="module">import("./js/skins.js?v=" + Date.now()).then((m) => m.init()).catch((e) => { document.getElementById("msg").textContent = "Could not start: " + e.message; console.error(e); });</script>
+</body>
+</html>

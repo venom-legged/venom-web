@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # the skin explorer is a local dev page: kept in the repo, never published
+      - run: rm -f skins.html js/skins.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
