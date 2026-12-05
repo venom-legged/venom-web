@@ -31,21 +31,17 @@ Then open <http://localhost:8077/>.
 | `ik.js`, `constants.js` | shared kinematics port; **generated** constants |
 | `rig.js`, `playsim.js`, `ui.js`, `widgets.js`, `hero.js`, `dotpad.js` | 3D rig, kinematic walker, page chrome, gauges, hero |
 | `assets/` | rigged CAD (`venom.glb`), photos, hardware footage and simulation clips |
-| `tools/`, `verify/` | generator scripts and cross-check, kept for reference; run from the main repo |
 
 Autoplay videos load only while on screen. Keep clips short, and give each a poster.
 
 ## Regenerating
 
 `constants.js`, `assets/venom.glb` and `assets/physics.json` are generated from the robot code, simulation and CAD in the main Venom repository, and committed here.
-The generators (`tools/`) and the Python-vs-JS cross-check (`verify/`) still live in the main repo, since they import its code. Run them from there, pointing at a checkout of this repo.
-See the main repo's README for the exact commands.
+The generators and the Python-vs-JS cross-check (`site-tools/` in the main repo) import its code, so they live there and write into a checkout of this repo.
 
 ## Verification
 
-`verify/crosscheck.py` runs the real Python `getInverse` and `ik.js` on 3,222 targets (uniform, near the reach boundaries, near each servo clamp, special values, gait set-points).
-Targets with a discriminant under 1e-6 cm² are ill-conditioned, because the angles scale with its square root. They are reported separately.
-See `verify/result.txt` for the numbers.
+The Python-vs-JS IK cross-check (3,222 targets) runs from the main repo. The last result is in the main repo's `site-tools/verify/result.txt`.
 
 ## What is an addition
 
