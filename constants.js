@@ -11,7 +11,7 @@ export const C = {
   "servo": {
     "rawMin": 0,
     "rawMax": 180,
-    "source": "src/Quadruped/Core/pwmServo.py writeAngle clamps raw to [0,180]"
+    "source": "venom/robot/calibration.py clamp_raw limits the servo angle to [0,180]"
   },
   "FixedPoints": [
     20,
@@ -78,12 +78,9 @@ export const C = {
     "Y_MAX": 5,
     "Y_MIN": -2,
     "Y_MEAN": 1.5,
-    "Z_STEP_UP_HEIGHT": -12,
     "totalShiftSize": 3.5,
     "TURN_FACTOR": 0.5,
-    "MAX_TURN_FACTOR": 0.6,
-    "stanceIncrements": 1.0,
-    "shiftAllInterDelay": 0.01
+    "MAX_TURN_FACTOR": 0.6
   },
   "trot": {
     "DEFAULT_X": 11,
