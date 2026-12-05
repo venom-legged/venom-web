@@ -1,10 +1,10 @@
 // ik.js -- the one shared kinematics module for every section of the page.
 //
-// getInverse() is a line-for-line port of getInverse() in src/Quadruped/Core/kinematics.py
-// (2018).  web/verify/ checks it against the Python on random targets.
+// getInverse() is a line-for-line port of getInverse() in venom/robot/kinematics.py
+// (2018).  site-tools/verify/ in the main repo checks it against the Python on random targets.
 // Everything else here (forward kinematics, servo mapping, leg mounting) is helper code that
 // the page needs for drawing; it is not part of the robot's control code, except where a
-// comment says it follows Quadruped.py / pwmServo.py / sim/venom_model.py.
+// comment says it follows venom/robot/ (quadruped.py, calibration.py) / venom/sim/model.py.
 //
 // Units: cm and degrees, as the robot code.  Leg frame: x outward from the hip-yaw axis,
 // y "forward" (the gait code's +y), z up, origin on the hip-yaw axis.
@@ -107,7 +107,7 @@ export function legFK(th1, th2, th3, L = LINKS) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Servo mapping: pwmServo.writeAngle  raw = angle * dirVector + fixedPoint, clamped to [0, 180]
+// Servo mapping: calibration.ik_to_raw / clamp_raw (pwm_servo.writeAngle)  raw = angle * dirVector + fixedPoint, clamped to [0, 180]
 // ---------------------------------------------------------------------------------------------
 export const JOINTS = ["yaw", "femur", "knee"];
 export const LEG_INDEX = { A: 0, B: 1, C: 2, D: 3 };
@@ -117,7 +117,7 @@ export function servoRaw(legIdx, jointIdx, angleDeg) {
   const i = legIdx * 3 + jointIdx;
   const dir = C.dirVector[i], fixed = C.FixedPoints[i];
   let raw = angleDeg * dir + fixed, clamped = null;
-  if (raw >= C.servo.rawMax) { raw = C.servo.rawMax; clamped = "high"; }       // pwmServo: >=180 -> 180
+  if (raw >= C.servo.rawMax) { raw = C.servo.rawMax; clamped = "high"; }       // calibration.clamp_raw: >=180 -> 180
   else if (raw <= C.servo.rawMin) { raw = C.servo.rawMin; clamped = "low"; }   //           <=0   -> 0
   return { raw, clamped, geometric: angleDeg, dir, fixed, channel: C.servoId[i] };
 }
@@ -130,7 +130,7 @@ export function jointAngleRange(legIdx, jointIdx) {
   return [Math.min(a, b), Math.max(a, b)];
 }
 
-/** What Leg.setLegPos + pwmServo.writeAngle would send: three raw values, with clamp flags. */
+/** What Leg.setLegPos + pwm_servo.writeAngle would send: three raw values, with clamp flags. */
 export function legCommands(legIdx, x, y, z) {
   const r = getInverse(x, y, z);
   if (!r.ok) return { ok: false, joints: null, ik: r };
@@ -139,7 +139,7 @@ export function legCommands(legIdx, x, y, z) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Leg mounting on the body: sim/venom_model.py  leg_to_trunk()  (trunk frame: x forward, y left, z up)
+// Leg mounting on the body: venom/sim/model.py  leg_to_trunk()  (trunk frame: x forward, y left, z up)
 // ---------------------------------------------------------------------------------------------
 export function isLeft(name) { return C.model.leftLegs.includes(name); }
 
@@ -205,7 +205,7 @@ export function explain(x, y, z, legIdx, L = LINKS) {
   return { kind: "ok", text: "reachable, all joints within their limits" };
 }
 
-/** The angles a leg's servos really reach for an IK result: after pwmServo's 0..180 clamp.
+/** The angles a leg's servos really reach for an IK result: after the 0..180 clamp.
  *  Returns { cmds: [3 servoRaw results], yaw, femur, knee } with knee as the bend relative to the femur (deg). */
 export function physicalAngles(legIdx, r) {
   const cmds = [r.th1, r.th2, r.th3].map((a, j) => servoRaw(legIdx, j, a));

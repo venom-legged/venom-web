@@ -47,7 +47,7 @@ function addParts(group, parts, { line = false, opacity = 1, color = ORANGE } = 
   }
 }
 
-/** Four (or fewer) jointed legs on the trunk, mounted as in sim/venom_model.py. */
+/** Four (or fewer) jointed legs on the trunk, mounted as in venom/sim/model.py. */
 export function buildRobot(T, names, { trunkOpacity = 1, legColor = ORANGE } = {}) {
   const root = new THREE.Group(), trunk = new THREE.Group();
   root.add(trunk);
