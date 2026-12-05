@@ -6,7 +6,7 @@
 <title>Venom — Play</title>
 <meta name="description" content="Drive the Venom quadruped in your browser: creep, trot, spot turns and arcs over a slope, stairs or gravel.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=175">
+<link rel="stylesheet" href="./css/style.css?v=177">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/playsim.js": "./js/playsim.js?v=141", "./js/groundmesh.js": "./js/groundmesh.js?v=141" } }</script>
 </head>
 <body class="play">
@@ -36,7 +36,7 @@
     <h1>Drive Venom</h1>
     <p class="lede">A light kinematic stand-in for the MuJoCo simulation, running in your browser: planted feet carry the body, and every foot goes through the same leg IK as the robot. No contact physics, so it cannot fall.</p>
   </section>
-
+  <p class="play-warn-note" role="note"><span aria-hidden="true">⚠</span> Not accurate physics: a visual stand-in only. For accurate physics, use the <a href="simulation.html">MuJoCo simulation</a>.</p>
 
   <div class="play-layout">
   <div class="stage" id="play-stage" tabindex="-1">

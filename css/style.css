@@ -1176,3 +1176,6 @@ fieldset.venoms label.vn:has(input:checked) i { box-shadow: inset 0 0 0 1px rgba
 /* play controls: group labels sit inside each group, above its buttons (not on the outline), and the groups are rounded boxes rather than stretched pills */
 .play-ctl .controls fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; border-radius: 20px; padding: .1rem .7rem .7rem; }
 .play-ctl .controls fieldset legend { float: left; width: 100%; box-sizing: border-box; margin: 0; padding: .55rem .15rem .3rem; font-size: .8rem; color: var(--muted); }
+.play-warn-note { margin: -.2rem 0 .9rem; font-size: .8rem; color: var(--muted); }
+.play-warn-note span { color: var(--a); font-size: .85rem; margin-right: .3rem; }
+.play-warn-note a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent); }
