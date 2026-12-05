@@ -4,7 +4,7 @@ import { C } from "./constants.js";
 import { loadModel, buildRobot, makeStage, lineObj, setLine } from "./rig.js";
 import { createSim, GAITS, LEGS } from "./playsim.js";
 import { makeGround } from "./groundmesh.js";
-import { createCourse } from "./course.js?v=28";
+import { createCourse } from "./course.js?v=29";
 import { $, bindRange, fit, setText, fmt } from "./ui.js";
 
 

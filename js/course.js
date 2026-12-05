@@ -3,7 +3,6 @@ import * as THREE from "three";
 import { COURSE } from "./playsim.js";
 import { $ } from "./ui.js";
 import { createSfx } from "./sfx.js?v=3";
-import { createTimeOfDay } from "./tod.js?v=2";
 import { createScenery } from "./scenery.js?v=3";
 
 const KEY = "venomCourse6", SND = "venomCourseSound";
@@ -89,7 +88,7 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
 
   // ---- ui ----
   const dead$ = $("#course-dead"); $("#cd-again").addEventListener("click", () => onRestart());
-  const clk = $("#c-clk"), bar = $("#course"), nEl = $("#c-n"), tEl = $("#c-t"), bEl = $("#c-b"), msg = $("#c-msg"), win = $("#course-win"), snd = $("#c-snd");
+  const bar = $("#course"), nEl = $("#c-n"), tEl = $("#c-t"), bEl = $("#c-b"), msg = $("#c-msg"), win = $("#course-win"), snd = $("#c-snd");
   $("#c-N").textContent = String(N);
   let dead = false, best = load().best || 0, on = false, state = "ready", time = 0, flash = 0, lockMsg = 0, sound = false;
   try { sound = localStorage.getItem(SND) !== "0"; } catch { sound = true; }
@@ -101,7 +100,7 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
 
   // ---- sound, time of day, the robot's reactions ----
   const sfx = createSfx({ sim, stage, isOn: () => sound });
-  const tod = createTimeOfDay({ stage });
+  const tod = { top: new THREE.Color(0x26303c), hor: new THREE.Color(0x58546a) };            // a fixed, calm sky and horizon
   const scn = createScenery({ stage, sim, tod });
   const blip = (i) => (i < 0 ? sfx.win() : sfx.coin(collected));
   let hopZ = 0, hopV = 0, cheer = 0;
@@ -136,7 +135,7 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
   function tick(dt) {
     if (!on) return false;
     clock += dt;
-    sfx.update(dt); tod.update(dt); scn.update(dt); clk.textContent = tod.clock;
+    sfx.update(dt); scn.update(dt);
     if (cheer > 0) { cheer -= dt; if (hopZ <= 0) hop(34); }
     hopV -= 140 * dt; hopZ += hopV * dt; if (hopZ < 0) { hopZ = 0; hopV = 0; } sim.hop = hopZ;
     const rr = Math.hypot(sim.x, sim.y), lim = R - 8;                           // keep the robot inside the arena
@@ -204,7 +203,7 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
   stage.tickers.push(tick);
   return {
     N,
-    enable(v) { on = v; tod.enable(v); scn.enable(v); root.visible = v; bar.hidden = !v; if (!v) win.hidden = true; if (v) reset(); stage.invalidate(); },
+    enable(v) { on = v; scn.enable(v); root.visible = v; bar.hidden = !v; if (!v) win.hidden = true; if (v) reset(); stage.invalidate(); },
     reset, place,
     get active() { return on; },
     get dead() { return dead; }, get enemies() { return enemies; },
