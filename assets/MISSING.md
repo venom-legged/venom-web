@@ -2,12 +2,7 @@
 
 These clips are referenced by the pages but are not in the repo (they were never committed, and the local copies were lost in the split from the main repo). Posters (`.jpg`) are present. Drop the files in at these paths and delete this list.
 
-Real robot:
-- assets/video/venom_proto_20181210.mp4
-- assets/video/venom_spot_20181214.mp4
-- assets/video/venom_walk_20190712_080033.mp4
-- assets/video/venom_walk_20190712_080048.mp4
-- assets/video/venom_walk_20190712_161248.mp4
+Real robot (the five `assets/video/venom_*.mp4` clips were restored from the phone originals in Downloads):
 - assets/video/real/plaza_a.mp4
 - assets/video/real/tall_a.mp4
 - assets/video/real/tilt_a.mp4
