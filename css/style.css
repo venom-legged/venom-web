@@ -930,7 +930,7 @@ h2 .hl { color: var(--a); font-weight: 400; }
 .film-frame { margin: 0; border-radius: 22px; overflow: hidden; background: #141210; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); position: relative; }
 .film-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: contrast(1.04) brightness(1.15); }
 .film-frame:first-child { grid-column: 1 / -1; }
-.film-frame figcaption { position: absolute; left: 1rem; bottom: .8rem; font-size: .8rem; color: #fff; background: rgba(0,0,0,.45); padding: .2rem .6rem; border-radius: 99px; backdrop-filter: blur(6px); }
+.film-frame figcaption { position: absolute; z-index: 2; left: 16px; bottom: 13px; padding: .18rem .65rem; border-radius: 999px; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; background: rgba(16,14,13,.75); box-shadow: 0 0 0 1px rgba(255,255,255,.14); color: var(--fg); pointer-events: none; }
 @media (min-width: 800px) { .film { grid-template-columns: repeat(3, 1fr); } .film-frame:first-child { grid-column: 1 / -1; } }
 .ba-grid { display: grid; gap: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .ba { --x: 50%; position: relative; margin: 0; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; background: #141210; box-shadow: 0 30px 80px -30px rgba(0,0,0,.7); }
@@ -969,7 +969,7 @@ canvas.pet { position: fixed; left: 0; top: 0; width: 210px; height: 210px; z-in
 .rc-stage[data-mode="wipe"] .photo-cap { z-index: 2; }
 .rc-stage[data-mode="wipe"] .rc-fig.sim .photo-cap { left: auto; right: 0; flex-direction: row-reverse; }
 .rc-takerow { display: flex; flex-wrap: wrap; gap: .6rem 2rem; margin-top: .8rem; }
-.rc-takes { display: flex; align-items: center; gap: .5rem; } .rc-takes em { font-style: normal; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.rc-takes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; } .rc-takes em { font-style: normal; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .rc-take { width: 4.6rem; aspect-ratio: 16 / 9; border-radius: 10px; border: 0; padding: 0; cursor: pointer; background-size: cover; background-position: center; position: relative; opacity: .55; transition: opacity .2s, transform .2s; box-shadow: 0 0 0 1px var(--border); }
 .rc-take span { position: absolute; right: 5px; bottom: 3px; font-size: .7rem; color: #fff; text-shadow: 0 0 4px #000; }
 .rc-take:hover { opacity: .9; transform: translateY(-2px); } .rc-take[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--a); }
@@ -1013,7 +1013,7 @@ canvas.pet { position: fixed; left: 0; top: 0; width: 210px; height: 210px; z-in
 .site-nav .nav-play { padding: .5rem clamp(.7rem, 1vw, 1.05rem); font-size: clamp(.74rem, .95vw, .84rem); }
 @media (max-width: 1180px) { .site-nav .nav-play .pl-long { display: none; } }
 /* the pill's glow spills outside the eyebrow box; give the box room so the compositing layer never crops it */
-.eyebrow { padding: 44px; margin: -44px; pointer-events: none; }
+.eyebrow { padding: 44px 20px; margin: -44px -20px; pointer-events: none; }
 .eyebrow > * { pointer-events: auto; }
 
 /* speech bubble over the mascot */
@@ -1135,3 +1135,28 @@ header.top .links a .gh-ico { vertical-align: -2px; margin-right: .45rem; }
 
 .limits ~ .links a + a { margin-left: 1.4rem; }
 .only-sim { display: inline-block; margin-left: .5rem; padding: .12rem .65rem; border-radius: 999px; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; vertical-align: .08em; background: rgba(255,106,34,.22); box-shadow: 0 0 0 1px rgba(255,106,34,.45); color: #ffd4bd; }
+
+/* Play: on wide screens the controls sit beside the 3D view, so the stage and the settings are on screen together */
+@media (min-width: 900px) {
+  .play-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
+  .play-layout .stage { margin-top: 0; height: clamp(480px, calc(100vh - 140px), 820px); }
+  .play-layout .play-ctl { grid-template-columns: 1fr; margin: 0; position: sticky; top: 84px; }
+  .play-layout .drive { justify-self: center; }
+}
+@media (min-width: 900px) {
+  .play-page .tab-hero { padding-top: .8rem; padding-bottom: .4rem; }
+  .play-page .tab-hero h1 { font-size: clamp(2.2rem, 3.6vw, 3rem); margin: .3rem 0 .2rem; }
+  .play-page .tab-hero .lede { font-size: .95rem; max-width: 72ch; margin: .2rem 0 0; }
+  .play-layout .stage { height: clamp(480px, calc(100vh - 230px), 800px); }
+}
+
+/* narrow screens: nothing may push the page sideways */
+.jy-title .eyebrow { padding-inline: 1rem; margin-inline: -1rem; }
+@media (max-width: 600px) {
+  .rc-tabs, .rc-modes { flex-wrap: wrap; justify-content: center; max-width: 100%; border-radius: 22px; }
+  .rc-tabs button, .rc-modes button { padding: .4rem .8rem; }
+  .rob th, .rob td { padding: .5rem .35rem; font-size: .8rem; }
+}
+
+/* section headings use the full column width (the global 16ch cap made them wrap early) */
+main h2 { max-width: none; }

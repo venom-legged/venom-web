@@ -15,13 +15,15 @@ Run from the main repo as `.venv/bin/python sim/run_gait.py <args> --no-trail --
 | sim_tall | `--gait creep --stance -24` |
 | sim_trot | `--gait trot` |
 | sim_turn | `--gait creep_turn_left` |
-| terr_bumps | `--gait creep --terrain bumps --rough 3` |
-| terr_blocks | `--gait creep_dyn --terrain blocks --rough 2 --seconds 90` |
-| terr_hill | `--gait creep_dyn --terrain hill --rough 2 --seconds 90` |
+| terr_bumps | `--gait creep --rough 5 --seconds 60` (same settings as `sim/terrain_sweep.py`; sped up 3x) |
+| terr_blocks | `--gait creep --terrain blocks --rough 4 --stance -19 --seconds 60` (as in `sim/terrain_sweep.py`; sped up 3x) |
+| terr_hill | `--gait creep --terrain hill --rough 5 --hill-slope 10 --seconds 60` (as in `sim/terrain_sweep.py`; sped up 3x) |
 | terr_gravel | `--gait creep --terrain gravel --rough 8 --stance -19 --seconds 90` |
 | terr_slope_stock | `--gait creep --slope 15 --on-slope` |
 | terr_slope_fix | `--gait creep --slope 15 --on-slope --level` |
 | terr_stairs_stock | `--gait creep --terrain stairs --rough 4` (stalls at the first step: that is the point) |
 | terr_stairs_fix | `--gait creep --terrain stairs --rough 4 --stance -19` |
 
-The hill, blocks and gravel runs do not reach their goals within 90 s.
+The tilted top-view clips used on the Sim 2 Real page (`terr_gravel_top`, `terr_hill_top`, `terr_blocks_top`)
+add `--top` to the same run (`sim/demo.py --top` for gravel); that camera sits above the start and the goal, tilted so the bumps show.
+The hill, blocks and gravel top-view runs do not reach their goals.

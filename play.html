@@ -6,7 +6,7 @@
 <title>Venom — Play</title>
 <meta name="description" content="Drive the Venom quadruped in your browser: creep, trot, spot turns and arcs over a slope, stairs or gravel.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=163">
+<link rel="stylesheet" href="./css/style.css?v=172">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/playsim.js": "./js/playsim.js?v=141", "./js/groundmesh.js": "./js/groundmesh.js?v=141" } }</script>
 </head>
 <body class="play">
@@ -30,7 +30,7 @@
   </div>
 </nav>
 
-<main class="wrap tab-page">
+<main class="wrap tab-page play-page">
   <section class="tab-hero">
     <div class="eyebrow"><span class="pill on">Playground</span><span class="pill">Kinematic walker</span></div>
     <h1>Drive Venom</h1>
@@ -38,6 +38,7 @@
   </section>
 
 
+  <div class="play-layout">
   <div class="stage" id="play-stage" tabindex="-1">
     <div class="msg">Loading the robot…</div>
     <div class="play-hud" id="play-hud" aria-live="off">
@@ -70,6 +71,7 @@
       <label>Sim speed <output id="pw-o"></output>×<input id="pw" type="range" min="0.5" max="4" step="0.25" value="2.5" aria-label="Simulation speed"></label>
       <fieldset class="tog"><legend>Body</legend><label><input type="checkbox" id="lvl"> Level the body</label><label><input type="checkbox" id="tall"> Tall stance</label><button type="button" id="reset">Reset</button></fieldset>
     </div>
+  </div>
   </div>
 
   <div class="results-notes">

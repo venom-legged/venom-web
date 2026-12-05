@@ -75,7 +75,7 @@ export async function init() {
         skelKnee = planarFK(t.th02, t.th03).knee;       // idealised skeleton (zero offset)
         const info = explain(x, y, z, LEG);
         cls = info.kind === "ok" ? "ok" : "warn";
-        msg = `Inverse: to put the foot there, hip yaw ${fmt(cmd.ik.th1, 1)}° turns the leg into the plane; there the foot is ${fmt(rho, 1)} cm out. Femur ${fmt(cmd.ik.th2, 1)}°, knee bend ${fmt(cmd.ik.th3 - 90, 1)}°.` + (info.kind === "limit" ? " " + info.text + "." : "");
+        msg = `Inverse: to put the foot there, hip yaw ${fmt(cmd.ik.th1, 1)}° turns the leg into the plane; there the foot is ${fmt(rho, 1)} cm out. Femur ${fmt(cmd.ik.th2, 1)}°, knee bend ${fmt(cmd.ik.th3 - 90, 1)}°.` + (info.kind === "limit" ? " " + info.text[0].toUpperCase() + info.text.slice(1) + "." : "");
       } else { cls = "bad"; msg = explain(x, y, z, LEG).text + ". The leg stays where it was."; }
     }
     if (skelKnee) {
