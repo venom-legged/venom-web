@@ -1160,3 +1160,19 @@ header.top .links a .gh-ico { vertical-align: -2px; margin-right: .45rem; }
 
 /* section headings use the full column width (the global 16ch cap made them wrap early) */
 main h2 { max-width: none; }
+
+/* play: colourway picker (dots only) and the dark backdrop that goes with a colourway */
+fieldset.venoms { gap: .15rem; }
+fieldset.venoms label.vn, .controls fieldset.venoms label.vn { padding: .28rem; margin: 0; }
+fieldset.venoms label.vn i { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 0 0 1px var(--border); transition: transform .2s, box-shadow .2s; }
+fieldset.venoms label.vn:hover i { transform: scale(1.14); }
+fieldset.venoms label.vn:has(input:checked) { background: none; box-shadow: none; }
+fieldset.venoms label.vn:has(input:checked) i { box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 0 0 2px var(--bg, #fff), 0 0 0 4px var(--a); }
+#play-stage { transition: background .4s; }
+#play-stage.skinned { background: radial-gradient(120% 90% at 50% 28%, color-mix(in srgb, var(--skin-bg) 62%, #39445a), var(--skin-bg) 78%); }
+#play-stage.loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--fg) 18%, transparent); border-top-color: var(--a); animation: venom-spin .8s linear infinite; pointer-events: none; z-index: 5; }
+@keyframes venom-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #play-stage.loading::after { animation-duration: 2.4s; } }
+/* play controls: group labels sit inside each group, above its buttons (not on the outline), and the groups are rounded boxes rather than stretched pills */
+.play-ctl .controls fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; border-radius: 20px; padding: .1rem .7rem .7rem; }
+.play-ctl .controls fieldset legend { float: left; width: 100%; box-sizing: border-box; margin: 0; padding: .55rem .15rem .3rem; font-size: .8rem; color: var(--muted); }

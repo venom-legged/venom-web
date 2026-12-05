@@ -125,7 +125,23 @@ export async function init() {
     return true;
   };
 
+  // ---- colourways: loaded on first use, so the default page stays light ----
+  let skins = null, want = "stock";
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  const setSkin = async (id) => {
+    want = id;
+    const need = id !== "stock" && !(skins && skins.isBuilt(id));
+    if (need) { el.classList.add("loading"); await frame(); await frame(); }          // let the spinner paint before the (blocking) build
+    try {
+      if (id !== "stock" && !skins) { const m = await import("./venomskins.js?v=6"); skins ||= m.createSkins({ stage, robot, T, sim }); }
+      skins?.apply(want);
+    } catch (e) { console.error(e); }
+    finally { if (want === id || !(skins && !skins.isBuilt(want))) el.classList.remove("loading"); }
+  };
+  document.querySelectorAll("input[name=venom]").forEach((r) => r.addEventListener("change", () => { if (r.checked) setSkin(r.value); }));
+  stage.tickers.push((dt) => (skins ? skins.update(dt) : false));
+
   document.querySelector("input[name=terrain]:checked").dispatchEvent(new Event("change"));
   new ResizeObserver(() => drawDiag()).observe(diag);
-  window.__play = { sim, stage, robot };
+  window.__play = { sim, stage, robot, T };
 }
