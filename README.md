@@ -30,6 +30,8 @@ Each page declares an import map in its `<head>` that pins `js/` modules to a `?
 
 Autoplay videos load only while on screen. Keep clips short, and give each a poster.
 
+Videos are committed as ordinary files (no Git LFS, so deploys do not use LFS bandwidth), and nothing in `.gitignore` excludes them. Keep each clip well under 10 MB; GitHub rejects files over 100 MB. The clips that were missing are listed in `assets/MISSING.md` until they are re-added.
+
 ## Regenerating
 
 `constants.js`, `assets/venom.glb` and `assets/physics.json` are generated from the robot code, simulation and CAD in the main Venom repository, and committed here.
