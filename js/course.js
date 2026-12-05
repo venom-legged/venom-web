@@ -63,17 +63,25 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
   });
   const inLake = (x, y, m = 14) => COURSE.lakes.some((l) => Math.hypot(x - l.x, y - l.y) < l.r + m);
   const rndPt = () => { for (let k = 0; k < 40; k++) { const a = Math.random() * 6.283, r = 230 + Math.random() * (R - 310), x = Math.cos(a) * r, y = Math.sin(a) * r; if (!inLake(x, y)) return [x, y]; } return [200, 200]; };
-  const spawnEnemies = () => enemies.forEach((e) => { [e.x, e.y] = rndPt(); [e.tx, e.ty] = rndPt(); });
-  // explosion debris
-  const NP = 90, debris = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.1, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), NP);
+  const spawnEnemies = () => enemies.forEach((e) => { e.off = false; [e.x, e.y] = rndPt(); [e.tx, e.ty] = rndPt(); });
+  // explosion: a burst of hot spark streaks (additive lines: bright head, fading tail) that arc and fall
+  const NP = 140, sparkPos = new Float32Array(NP * 6), sparkCol = new Float32Array(NP * 6), sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3)); sparkGeo.setAttribute("color", new THREE.BufferAttribute(sparkCol, 3));
+  const debris = new THREE.LineSegments(sparkGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   debris.frustumCulled = false; debris.visible = false; root.add(debris);
-  const pv = Array.from({ length: NP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), s: 1 })), pc = new THREE.Color();
+  const headPos = new Float32Array(NP * 3), headCol = new Float32Array(NP * 3), headGeo = new THREE.BufferGeometry();       // a glowing head on every streak
+  headGeo.setAttribute("position", new THREE.BufferAttribute(headPos, 3)); headGeo.setAttribute("color", new THREE.BufferAttribute(headCol, 3));
+  const heads = new THREE.Points(headGeo, new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  heads.frustumCulled = false; heads.visible = false; root.add(heads);
+  const pv = Array.from({ length: NP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), c: new THREE.Color() })), HOT = [0xffffff, 0xffe9a8, 0xffc24a, 0xff8a2a, 0xff5a1a];
   let boom = 0;
-  function explode() {
-    dead = true; boom = 1.6; robotNode && (robotNode.visible = false);
-    for (let i = 0; i < NP; i++) { const d = pv[i], a = Math.random() * 6.283, u = Math.random() * 2 - 0.4, sp = 40 + Math.random() * 110; d.p.set(sim.x, sim.y, sim.z + 6); d.v.set(Math.cos(a) * sp * (1 - Math.abs(u) * 0.3), Math.sin(a) * sp * (1 - Math.abs(u) * 0.3), 30 + u * 90 + Math.random() * 60); d.s = 0.6 + Math.random() * 1.6; pc.setHex([0xff7a1a, 0xffc040, 0xfff0c0, 0x2a2a2e, 0xff3b1a][i % 5]); debris.setColorAt(i, pc); }
-    debris.instanceColor.needsUpdate = true; debris.visible = true;
-    scn.flare(sim.x, sim.y, sim.z + 6); sfx.boom(); dead$.hidden = false; paint();
+  function explode(hitE) {
+    dead = true; boom = 1.5; robotNode && (robotNode.visible = false);
+    for (let i = 0; i < NP; i++) {
+      const d = pv[i], a = Math.random() * 6.283, el = Math.random() * 1.4 - 0.1, sp = 70 + Math.random() * 190 * (0.4 + Math.random());
+      d.p.set(sim.x, sim.y, sim.z + 6); d.v.set(Math.cos(a) * Math.cos(el) * sp, Math.sin(a) * Math.cos(el) * sp, Math.sin(el) * sp + 25); d.c.setHex(HOT[Math.floor(Math.random() * HOT.length)]);
+    }
+    debris.visible = heads.visible = true; hitE && (hitE.off = true); scn.flare(sim.x, sim.y, sim.z + 6); scn.flare(sim.x, sim.y, sim.z + 14); sfx.boom(); setTimeout(() => { if (dead) dead$.hidden = false; }, 1100); paint();
   }
   const place = () => {                                                         // after the ground is (re)built: sit coins and outlines on it
     base.forEach((b, i) => { b[2] = sim.height(b[0], b[1]); rings[i].position.set(b[0], b[1], b[2] + 0.4); });
@@ -107,7 +115,7 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
   }
   function reset() {
     cheer = 0; hopZ = hopV = 0; sim.hop = 0;
-    dead = false; boom = 0; debris.visible = false; dead$.hidden = true; if (robotNode) robotNode.visible = true; spawnEnemies();
+    dead = false; boom = 0; debris.visible = heads.visible = false; dead$.hidden = true; if (robotNode) robotNode.visible = true; spawnEnemies();
     got.fill(false); pop.fill(0); mag.fill(false); collected = 0; time = 0; state = "ready"; flash = 0;
     win.hidden = true; say("");
     place(); paint();
@@ -142,6 +150,7 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
     if (state === "running" && !dead) time += dt * getRate();
     // enemies roam: wander between random points, and drift toward the robot when it comes close (never near the start)
     for (const e of enemies) {
+      if (e.off) { e.g.visible = e.h.visible = false; continue; } e.g.visible = e.h.visible = true;
       e.ph += dt; let tx = e.tx, ty = e.ty, v = 20;
       const dr = Math.hypot(sim.x - e.x, sim.y - e.y);
       if (!dead && dr < 85 && Math.hypot(e.x, e.y) > 70 && Math.hypot(sim.x, sim.y) > 60) { tx = sim.x; ty = sim.y; v = 26; }
@@ -149,9 +158,20 @@ export function createCourse({ stage, sim, getRate, onRestart, squadCheer = () =
       if (d < 8) { [e.tx, e.ty] = rndPt(); } else { const nx = e.x + dx / d * v * dt, ny = e.y + dy / d * v * dt; if (inLake(nx, ny, 10)) { [e.tx, e.ty] = rndPt(); } else { e.x = nx; e.y = ny; } }
       const z = sim.height(e.x, e.y) + 9 + 1.5 * Math.sin(e.ph * 3);
       e.g.position.set(e.x, e.y, z); e.g.rotation.z += dt * 2.2; e.g.rotation.x = 0.25 * Math.sin(e.ph * 1.7); e.h.position.set(e.x, e.y, sim.height(e.x, e.y) + 0.5); e.h.scale.setScalar(1 + 0.15 * Math.sin(e.ph * 5));
-      if (!dead && state !== "done" && Math.hypot(sim.x - e.x, sim.y - e.y) < ER && Math.abs(sim.z + 4 + (sim.hop || 0) - z) < 22) explode();
+      if (!dead && state !== "done" && Math.hypot(sim.x - e.x, sim.y - e.y) < ER && Math.abs(sim.z + 4 + (sim.hop || 0) - z) < 22) explode(e);
     }
-    if (boom > 0) { boom -= dt; for (let i = 0; i < NP; i++) { const d = pv[i]; d.v.z -= 160 * dt; d.p.addScaledVector(d.v, dt); const gz = sim.height(d.p.x, d.p.y); if (d.p.z < gz) { d.p.z = gz; d.v.multiplyScalar(0.4); d.v.z = Math.abs(d.v.z) * 0.3; } const s = d.s * Math.max(0, Math.min(1, boom / 0.6)); sc.set(s, s, s); m.compose(d.p, q.identity(), sc); debris.setMatrixAt(i, m); } debris.instanceMatrix.needsUpdate = true; if (boom <= 0) debris.visible = false; }
+    if (boom > 0) {
+      boom -= dt; const life = Math.max(0, Math.min(1, boom / 0.9));
+      for (let i = 0; i < NP; i++) {
+        const d = pv[i]; d.v.z -= 150 * dt; d.v.multiplyScalar(1 - 1.6 * dt); d.p.addScaledVector(d.v, dt);
+        const gz = sim.height(d.p.x, d.p.y) + 0.3; if (d.p.z < gz) { d.p.z = gz; d.v.z = Math.abs(d.v.z) * 0.25; d.v.x *= 0.6; d.v.y *= 0.6; }
+        const o = i * 6, k = 0.07, b = life * (0.6 + 0.4 * Math.sin(clock * 40 + i));      // streak length follows velocity; flicker as they cool
+        sparkPos[o] = d.p.x; sparkPos[o + 1] = d.p.y; sparkPos[o + 2] = d.p.z; sparkPos[o + 3] = d.p.x - d.v.x * k; sparkPos[o + 4] = d.p.y - d.v.y * k; sparkPos[o + 5] = d.p.z - d.v.z * k;
+        sparkCol[o] = d.c.r * b * 1.6; sparkCol[o + 1] = d.c.g * b * 1.6 * (0.5 + 0.5 * life); sparkCol[o + 2] = d.c.b * b * 1.6 * life;
+        headPos[i * 3] = d.p.x; headPos[i * 3 + 1] = d.p.y; headPos[i * 3 + 2] = d.p.z; headCol[i * 3] = d.c.r * b * 1.4; headCol[i * 3 + 1] = d.c.g * b * 1.2 * life; headCol[i * 3 + 2] = d.c.b * b * 0.7 * life * life; sparkCol[o + 3] = d.c.r * b * 0.1; sparkCol[o + 4] = d.c.g * b * 0.03; sparkCol[o + 5] = 0;
+      }
+      sparkGeo.attributes.position.needsUpdate = sparkGeo.attributes.color.needsUpdate = headGeo.attributes.position.needsUpdate = headGeo.attributes.color.needsUpdate = true; if (boom <= 0) debris.visible = heads.visible = false;
+    }
     if (state !== "done" && !dead) {
       for (let i = 0; i < N; i++) {
         if (got[i]) continue; const b = base[i];
