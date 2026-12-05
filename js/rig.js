@@ -1,8 +1,8 @@
 // rig.js -- shared three.js pieces: the GLB loader, the jointed robot, a stage with orbit controls.
 // Scene units are cm and the scene is z-up, like the robot code.
 import * as THREE from "three";
-import { GLTFLoader } from "./vendor/addons/loaders/GLTFLoader.js";
-import { OrbitControls } from "./vendor/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "../vendor/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "../vendor/addons/controls/OrbitControls.js";
 import { C } from "./constants.js";
 import { isLeft } from "./ik.js";
 import { css } from "./ui.js";

@@ -20,17 +20,13 @@ Then open <http://localhost:8077/>.
 
 | Path | What |
 | --- | --- |
-| `index.html`, `home.js` | overview: stats, real vs simulated, 2D explore tiles |
-| `journey.html`, `journey.js` | the build story, 2018 to now |
-| `ik.html`, `main.js` | inverse kinematics: one leg, two solutions, reach and limits, the maths |
-| `gait.html`, `terrain.html` | gait generation (creep, trot, turning, spot rotate, dynamic creep) and terrain limits |
-| `simulation.html`, `simulation.js` | what the physics model contains: loop, actuator, contact, sensor, purpose and known estimates |
-| `simulation-results.html`, `simulation-results.js`, `reality.js` | Sim 2 Real: verdict scorecard, footage side by side, calibration bars, robustness table |
-| `play.html` | drive the robot yourself |
-| `pet.js`, `mascot.js` | mini venoms (overview only, they roam the edges) and the per-page mascot |
-| `ik.js`, `constants.js` | shared kinematics port; **generated** constants |
-| `rig.js`, `playsim.js`, `ui.js`, `widgets.js`, `hero.js`, `dotpad.js` | 3D rig, kinematic walker, page chrome, gauges, hero |
-| `assets/` | rigged CAD (`venom.glb`), photos, hardware footage and simulation clips |
+| `*.html` | the pages, kept at the root so URLs stay short: overview (`index`), `journey`, `ik` (kinematics), `gait`, `terrain`, `simulation`, `simulation-results` (Sim 2 Real), `play` |
+| `js/` | ES modules. `ik.js` and `constants.js` are the shared kinematics port and its **generated** constants; `rig.js`, `playsim.js`, `ui.js`, `widgets.js`, `hero.js`, `dotpad.js` are the 3D rig, kinematic walker, page chrome, gauges and hero; `pet.js` and `mascot.js` are the mini venoms; `home.js`, `main.js`, `gait.js`, ... are per-page code |
+| `css/style.css` | the one stylesheet |
+| `assets/` | rigged CAD (`venom.glb`), `physics.json`, photos, hardware footage and simulation clips |
+| `vendor/` | three.js 0.170.0 (MIT) |
+
+Each page declares an import map in its `<head>` that pins `js/` modules to a `?v=` cache-busting version. Bump it when you change a module.
 
 Autoplay videos load only while on screen. Keep clips short, and give each a poster.
 
