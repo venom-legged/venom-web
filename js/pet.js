@@ -1,6 +1,6 @@
 // pet.js -- a tiny Venom that lives on the page and does its own thing.
 // It is the playground's kinematic walker (playsim.js) under a small behaviour loop: stroll, trot somewhere, look around,
-// rest, twirl, stand tall, dash about, glance at the pointer. Come near with the pointer and it runs; click it and it leaves.
+// rest, twirl, stand tall, dash about, glance at the pointer. click one and it takes you to the playground.
 // A small fixed canvas rides on the robot; the scene is a 3/4 view of flat ground, so screen position <-> ground is a plain scale.
 import * as THREE from "three";
 import { loadModel, buildRobot } from "./rig.js";
@@ -23,7 +23,8 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const COLORS = [0xff7a2e, 0x2ec4b6, 0x9d7bff];     // orange, teal, violet
 
-export async function initPet() {
+export async function initPet(opts = {}) {
+  const avoid = opts.avoid || null;                      // play page: a () => DOMRect the pets keep out of (the game screen)
   if (matchMedia("(max-width: 760px), (pointer: coarse)").matches) return;   // no mini venoms on phones: no pointer to play with, and they crowd the page
   if (window.__petsStarted) return;                      // home.js and ui.js may both ask
   window.__petsStarted = true;
@@ -34,7 +35,7 @@ export async function initPet() {
   const btn = document.createElement("button");
   btn.className = "pet-toggle"; btn.type = "button";
   const paint = () => { btn.setAttribute("aria-pressed", String(!off)); btn.textContent = off ? "Mini venoms: off" : "Mini venoms: on"; };
-  paint(); document.body.appendChild(btn);
+  paint(); if (!avoid) document.body.appendChild(btn);
 
   // ---- web-zip effects: one full-window canvas above the pets for the thread and a speech bubble ----
   const fx = document.createElement("canvas"); fx.setAttribute("aria-hidden", "true");
@@ -158,10 +159,21 @@ export async function initPet() {
   }
   // Pets play at the edges of the window (the side gutters and the bottom strip), clear of the text. Every so often one
   // wanders in over the page for a few seconds, then heads back out. `visiting` lifts the restriction.
-  let visiting = false, visitUntil = 0, nextVisit = performance.now() + 14000 + i * 17000 + rnd(0, 12000);
+  let visiting = false, visitUntil = 0, nextVisit = avoid ? Infinity : performance.now() + 14000 + i * 17000 + rnd(0, 12000);
   const gutter = () => Math.max(0, (innerWidth - 1180) / 2);
-  const onEdge = (p) => { const [px, py] = toScreen(...p), g = gutter(); return py > innerHeight * 0.82 || px < g + 30 || px > innerWidth - g - 30; };
-  const edgeSpot = () => {                                  // a point in a text-free zone, whichever side is nearer
+  const blocked = (px, py) => { const r = avoid && avoid(); return !!r && px > r.left - 50 && px < r.right + 50 && py > r.top - 20 && py < r.bottom + 50; };
+  const free = ([px, py]) => px > MARGIN && px < innerWidth - MARGIN && py > MARGIN + 60 && py < innerHeight - MARGIN && !blocked(px, py);
+  function pushOut() {                                      // the game screen moves with the page: step aside if it slides over a pet
+    const [px, py] = toScreen(sim.x, sim.y), r = avoid(); if (!blocked(px, py)) { cv.style.visibility = ""; return false; }
+    const c = [[r.left - 70, py], [r.right + 70, py], [px, r.top - 30], [px, r.bottom + 60]].filter((q) => q[0] > MARGIN && q[0] < innerWidth - MARGIN && q[1] > MARGIN + 60 && q[1] < innerHeight - MARGIN);
+    if (!c.length) { cv.style.visibility = "hidden"; return false; }
+    cv.style.visibility = ""; c.sort((a, b) => Math.hypot(a[0] - px, a[1] - py) - Math.hypot(b[0] - px, b[1] - py));
+    const g = toGround(c[0][0], c[0][1]); teleport(g[0], g[1]); nudged = true; act?.end?.(); act = null; sim.cmd.v = sim.cmd.w = 0; return true;
+  }
+  const onEdge = (p) => {
+    if (avoid) return free(toScreen(...p)); const [px, py] = toScreen(...p), g = gutter(); return py > innerHeight * 0.82 || px < g + 30 || px > innerWidth - g - 30; };
+  const edgeSpot = () => {
+    if (avoid) { for (let k = 0; k < 80; k++) { const q = [rnd(MARGIN + 20, innerWidth - MARGIN - 20), rnd(MARGIN + 70, innerHeight - MARGIN - 20)]; if (free(q)) return toGround(...q); } return toGround(MARGIN + 30, innerHeight - MARGIN - 20); }                                  // a point in a text-free zone, whichever side is nearer
     const [px] = toScreen(sim.x, sim.y), g = Math.max(gutter(), 0), left = px < innerWidth / 2;
     const x = g > 90 ? (left ? rnd(MARGIN + 20, g) : rnd(innerWidth - g, innerWidth - MARGIN - 20)) : rnd(innerWidth * 0.2, innerWidth * 0.8);
     return toGround(x, g > 90 && Math.random() < 0.7 ? rnd(MARGIN + 80, innerHeight - MARGIN - 20) : innerHeight - rnd(60, 100));
@@ -274,6 +286,7 @@ export async function initPet() {
 
   // run from the pointer: pick the on-screen spot, a few strides off, that is farthest from it
   function shy() {
+    return null;                                                      // they no longer run from the pointer: they are there to be clicked
     if (leaving || !cur.inside || cur.x == null) return null;
     const [px, py] = toScreen(sim.x, sim.y);
     if (Math.hypot(cur.x - px, cur.y - py + 12) > SHY) return null;
@@ -310,19 +323,14 @@ export async function initPet() {
       },
       end() { hide = 0; shiver = false; leaving = false; } };
   }
-  addEventListener("pointerdown", (e) => {
-    if (off || gone || leaving) return;
-    const [px, py] = toScreen(sim.x, sim.y);
-    if (Math.hypot(e.clientX - px, e.clientY - py + 14) > 46) return;
-    shyHide();
-  }, { passive: true });
-
   let lastT = performance.now(), shown = false;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
     if (off || gone) return;
     force = Math.max(0, force - dt);
+    if (avoid && pushOut()) pose();
+    if (avoid && cv.style.visibility === "hidden") return;                   // no room on this window: stay still and render nothing
     if (!leaving && !entering) {
       if (!visiting && now > nextVisit && !act?.flee) { visiting = true; visitUntil = now + rnd(8000, 14000); if (act && !act.flee) { act.end?.(); act = null; sim.cmd.v = sim.cmd.w = 0; } pause = 0; }
       else if (visiting && now > visitUntil) {
@@ -377,12 +385,45 @@ export async function initPet() {
     gone: () => gone, index: i, get leaving() { return leaving; },
     stop() { act?.end?.(); act = null; sim.cmd.v = sim.cmd.w = 0; cv.style.opacity = "0"; },
     start() { gone = false; leaving = false; const g = spot(0, 400, [0, 0]); teleport(g[0], g[1]); pause = 0.6 + i * 0.7; pose(); cv.style.opacity = "1"; },
+    cheer(secs = 1.8) {                                                      // hop and spin on the spot, with a shout
+      act?.end?.(); sim.tall = false; pause = 0; let t = 0;
+      act = { rate: 4.5, fancy: true, yield: true, run(dt) { t += dt; sim.cmd.v = 0; sim.cmd.w = 1; lift = Math.abs(Math.sin(t * 8)) * 11; return t < secs; }, end() { lift = 0; } };
+      say(api, ["Yay!", "Nice!", "Sample!", "Woo!"][Math.floor(Math.random() * 4)], Math.min(1.3, secs));
+    },
+    perk() { act?.end?.(); act = null; sim.cmd.v = sim.cmd.w = 0; sim.tall = true; },
     pos() { const [px, py] = toScreen(sim.x, sim.y); return [px, py - 16 - lift]; },
     run(n) { act?.end?.(); act = ACTIONS[n][1](); last = n; }, sim, get act() { return last; },
   };
   return api;
   }
   try { COLORS.forEach((c, i) => pets.push(spawn(c, i))); } catch (e) { console.error("pet", e); pets.forEach((p) => p.stop()); btn.remove(); return; }
+
+  // clicking a mini venom sends you to the playground to drive one. One shared hit test for all of them: a generous oval around each
+  // robot's real position (it follows the pet as it walks, hops or hides), and when two overlap the nearer one wins.
+  let going = false, hoverAt = 0; const HIT_X = 66, HIT_Y = 52;
+  const pick = (e) => {
+    if (off || avoid) return null;
+    let best = null, bd = 1;
+    for (const q of pets) { const [px, py] = q.pos(), d = ((e.clientX - px) / HIT_X) ** 2 + ((e.clientY - py - 8) / HIT_Y) ** 2; if (d <= bd) { bd = d; best = q; } }
+    return best;
+  };
+  let hovered = null;
+  addEventListener("pointermove", (e) => {
+    if (going) return;
+    const q = pick(e);
+    document.documentElement.classList.toggle("pet-hover", !!q);
+    if (q && q !== hovered) { const now = performance.now(); if (now - hoverAt > 5000) { hoverAt = now; say(q, "drive me?", 1.4); } }
+    hovered = q;
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { hovered = null; document.documentElement.classList.remove("pet-hover"); });
+  addEventListener("pointerdown", (e) => {
+    if (going || e.button > 0) return;
+    const q = pick(e); if (!q) return;
+    const url = "play.html";
+    if (e.ctrlKey || e.metaKey || e.shiftKey) { window.open(url, "_blank", "noopener"); return; }
+    going = true; q.perk(); say(q, "drive me!", 0.9);
+    setTimeout(() => { location.href = url; }, 520);
+  }, { passive: true });
   if (off) pets.forEach((p) => p.stop());
 
   btn.addEventListener("click", () => {

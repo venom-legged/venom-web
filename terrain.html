@@ -6,8 +6,8 @@
 <title>Venom — Terrain</title>
 <meta name="description" content="Terrain adaptation and body-levelling concepts for the Venom quadruped.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=172">
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/playsim.js": "./js/playsim.js?v=141", "./js/groundmesh.js": "./js/groundmesh.js?v=141" } }</script>
+<link rel="stylesheet" href="./css/style.css?v=178">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=150", "./js/rig.js": "./js/rig.js?v=143", "./js/playsim.js": "./js/playsim.js?v=150", "./js/groundmesh.js": "./js/groundmesh.js?v=157" } }</script>
 </head>
 <body>
 
@@ -142,7 +142,7 @@
 
 
 
-<script type="module">import { initChrome } from "./js/ui.js?v=141"; initChrome(); import("./js/terrain.js?v=141").then((m) => m.init()).catch((e) => { const m = document.querySelector("#tw-stage .msg"); if (m) m.textContent = "Could not start: " + e.message; });</script>
+<script type="module">import { initChrome } from "./js/ui.js?v=150"; initChrome(); import("./js/terrain.js?v=141").then((m) => m.init()).catch((e) => { const m = document.querySelector("#tw-stage .msg"); if (m) m.textContent = "Could not start: " + e.message; });</script>
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video[autoplay]").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });</script>
 <script type="module">import { mountReality, pick } from "./js/reality.js?v=144"; document.querySelectorAll("[data-reality]").forEach((el) => mountReality(el, pick(el.dataset.reality)));</script>
 <script type="module">import("./js/mascot.js?v=144").then((m) => m.initMascot("terrain")).catch((e) => console.error("mascot", e));</script>

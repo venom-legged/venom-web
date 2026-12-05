@@ -1179,3 +1179,55 @@ fieldset.venoms label.vn:has(input:checked) i { box-shadow: inset 0 0 0 1px rgba
 .play-warn-note { margin: -.2rem 0 .9rem; font-size: .8rem; color: var(--muted); }
 .play-warn-note span { color: var(--a); font-size: .85rem; margin-right: .3rem; }
 .play-warn-note a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+
+html.pet-hover, html.pet-hover * { cursor: pointer !important; }
+
+/* the nav Play pill: inverted so it stands apart from the orange active tab; pulses until Play has been visited once */
+.site-nav .nav-play:not(.on) { background: var(--fg); color: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+.site-nav .nav-play:not(.on):hover { box-shadow: 0 10px 30px rgba(0,0,0,.36); }
+.site-nav .nav-play.nudge:not(.on) { animation: play-pulse 2.6s ease-out infinite; }
+@keyframes play-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,106,34,.6), 0 8px 24px rgba(0,0,0,.28); } 65%, 100% { box-shadow: 0 0 0 13px rgba(255,106,34,0), 0 8px 24px rgba(0,0,0,.28); } }
+@media (prefers-reduced-motion: reduce) { .site-nav .nav-play.nudge:not(.on) { animation: none; box-shadow: 0 0 0 3px rgba(255,106,34,.55), 0 8px 24px rgba(0,0,0,.28); } }
+
+
+/* Play: the obstacle course bar, the finish card, and the wider view */
+.course { position: absolute; z-index: 3; top: 14px; right: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; max-width: calc(100% - 28px); pointer-events: none; }
+.course[hidden], .course-win[hidden], .c-msg[hidden] { display: none; }
+.c-goal { padding: .25rem .8rem; border-radius: 999px; background: rgba(14,12,11,.6); box-shadow: 0 0 0 1px rgba(255,106,34,.5); font-size: .74rem; color: #ff9a5c; }
+.c-row { display: flex; align-items: center; gap: .9rem; padding: .35rem .5rem .35rem .9rem; border-radius: 999px; background: rgba(14,12,11,.62); box-shadow: 0 0 0 1px rgba(255,255,255,.12); pointer-events: auto; }
+.c-stat { display: inline-flex; align-items: baseline; gap: .3rem; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.c-stat small { font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; }
+.c-stat b { font-family: var(--mono); font-weight: 400; color: var(--fg); font-size: .95rem; }
+.c-dot { align-self: center; width: .8rem; height: .8rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd2b0, #ff6a22 55%, #b83d00); box-shadow: 0 0 8px rgba(255,106,34,.6); margin-right: .15rem; }
+.c-row button { font: inherit; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 0; background: rgba(255,255,255,.08); color: var(--fg); cursor: pointer; line-height: 1; }
+.c-row button:hover { background: rgba(255,255,255,.18); }
+.c-row button.off { color: var(--muted); text-decoration: line-through; }
+.course.done .c-dot { box-shadow: 0 0 12px #ffc21a; }
+.c-msg { padding: .3rem .8rem; border-radius: 999px; background: rgba(255,106,34,.16); box-shadow: 0 0 0 1px rgba(255,106,34,.55); color: #ffb98a; font-size: .78rem; }
+.course-win { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(8,7,6,.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.cw-card { text-align: center; padding: 1.4rem 2.2rem; border-radius: 22px; background: rgba(20,17,15,.88); box-shadow: 0 0 0 1px rgba(255,106,34,.6), 0 20px 60px rgba(0,0,0,.5); animation: cw-in .35s cubic-bezier(.2,1.3,.4,1); }
+.cw-card h2 { margin: 0; font-weight: 300; font-size: 1.5rem; color: #ff9a5c; }
+.cw-t { margin: .3rem 0 0; font-family: var(--mono); font-size: 2.4rem; }
+.cw-b { margin: 0 0 1rem; color: var(--muted); font-size: .85rem; }
+.cw-b.rec { color: #7be08a; }
+.cw-card button { font: inherit; padding: .5rem 1.3rem; border-radius: 999px; border: 0; background: var(--a, #ff6a22); color: #fff; cursor: pointer; }
+@keyframes cw-in { from { transform: scale(.85); opacity: 0; } }
+.play-warn { top: auto; right: auto; left: 50%; bottom: 58px; transform: translateX(-50%); }
+.wide-btn { display: none; position: absolute; z-index: 3; right: 14px; bottom: 14px; padding: .35rem .6rem; border-radius: 12px; border: 0; background: rgba(14,12,11,.6); box-shadow: 0 0 0 1px rgba(255,255,255,.14); color: var(--fg); cursor: pointer; opacity: .85; }
+.wide-btn:hover { opacity: 1; background: rgba(40,34,30,.8); }
+.wide-btn .w-in { transition: all .2s; }
+.wide-btn[aria-pressed="true"] .w-in { x: 2px; width: 20px; }
+@media (min-width: 900px) {
+  .wide-btn { display: block; }
+  .play-layout.wide { grid-template-columns: minmax(0, 1fr); margin-inline: calc(50% - min(50vw - 14px, 880px)); }
+  .play-layout.wide .stage { height: clamp(520px, calc(100vh - 110px), 960px); }
+  .play-layout.wide .play-ctl { grid-template-columns: auto 1fr; position: static; margin-top: 0; align-items: center; }
+}
+@media (max-width: 760px) { .c-goal { display: none; } }
+
+#play-stage { container-type: inline-size; }
+
+/* the course bar shares the top row with the stats on wide stages; on narrower ones it moves to the bottom-right corner, clear of the robot */
+@container (max-width: 1300px) { .course { top: auto; bottom: 58px; right: 14px; flex-direction: column-reverse; } }
+@container (max-width: 640px) { .c-row { gap: .55rem; padding-left: .7rem; } .c-stat small { display: none; } .c-goal { display: none; } }
+

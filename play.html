@@ -6,8 +6,8 @@
 <title>Venom — Play</title>
 <meta name="description" content="Drive the Venom quadruped in your browser: creep, trot, spot turns and arcs over a slope, stairs or gravel.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="./css/style.css?v=177">
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=146", "./js/rig.js": "./js/rig.js?v=141", "./js/playsim.js": "./js/playsim.js?v=141", "./js/groundmesh.js": "./js/groundmesh.js?v=141" } }</script>
+<link rel="stylesheet" href="./css/style.css?v=193">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "./js/ik.js": "./js/ik.js?v=141", "./js/constants.js": "./js/constants.js?v=141", "./js/ui.js": "./js/ui.js?v=150", "./js/rig.js": "./js/rig.js?v=143", "./js/playsim.js": "./js/playsim.js?v=150", "./js/groundmesh.js": "./js/groundmesh.js?v=157" } }</script>
 </head>
 <body class="play">
 
@@ -52,6 +52,25 @@
     <canvas id="play-gaitdiag" class="play-diag" aria-label="Gait diagram: when each leg is in the air"></canvas>
     <div class="play-hint" id="play-hint">Click here, then <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to drive</div>
     <div class="play-warn" id="play-warn" hidden>Leg at its joint limit</div>
+    <div class="course" id="course" hidden>
+      <div class="c-goal">Goal: find every sample</div>
+      <div class="c-row">
+        <span class="c-stat"><i class="c-dot"></i><b id="c-n">0</b>/<span id="c-N">33</span></span>
+        <span class="c-stat"><small>Time</small><b id="c-t">0:00.0</b></span>
+        <span class="c-stat"><small>Best</small><b id="c-b">–</b></span>
+        <span class="c-stat"><small>Local</small><b id="c-clk">07:00</b></span>
+        <button type="button" id="c-restart" title="Restart the course" aria-label="Restart the course">↻</button>
+        <button type="button" id="c-snd" title="Sound on" aria-label="Coin sounds" aria-pressed="false">♪</button>
+      </div>
+      <div class="c-msg" id="c-msg" hidden></div>
+    </div>
+    <div class="course-win" id="course-dead" hidden>
+      <div class="cw-card"><h2>Boom! Try again</h2><p class="cw-b">A drone got you. Steer clear of the red ones.</p><button type="button" id="cd-again">Try again</button></div>
+    </div>
+    <div class="course-win" id="course-win" hidden>
+      <div class="cw-card"><h2>All samples collected!</h2><p class="cw-t" id="cw-t">0:00.0</p><p class="cw-b" id="cw-b"></p><button type="button" id="cw-again">Run it again</button></div>
+    </div>
+    <button type="button" class="wide-btn" id="wide" aria-pressed="false" title="Wider view" aria-label="Wider view"><svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect class="w-in" x="5" y="5" width="14" height="6" rx="1" fill="currentColor"/></svg></button>
   </div>
 
   <div class="play-ctl">
@@ -64,11 +83,7 @@
       <button type="button" data-key="d" aria-label="Turn right">▶<small>D</small></button>
     </div>
     <div class="controls">
-      <fieldset><legend>Gait</legend><label><input type="radio" name="gait" value="creep" checked> Creep</label><label><input type="radio" name="gait" value="trot"> Trot</label></fieldset>
-      <fieldset><legend>Terrain</legend>
-        <label><input type="radio" name="terrain" value="flat"> Flat</label><label><input type="radio" name="terrain" value="slope"> Slope</label><label><input type="radio" name="terrain" value="stairs"> Stairs</label><label><input type="radio" name="terrain" value="bumps"> Bumps</label><label><input type="radio" name="terrain" value="blocks"> Blocks</label><label><input type="radio" name="terrain" value="hill"> Hill</label><label><input type="radio" name="terrain" value="gravel" checked> Gravel</label></fieldset>
-      <label id="tp-wrap" hidden><span id="tp-label">Slope</span> <output id="tp-o"></output><input id="tp" type="range" min="1" max="10" step="0.5" value="8" aria-label="Terrain setting"></label>
-      <label>Sim speed <output id="pw-o"></output>×<input id="pw" type="range" min="0.5" max="4" step="0.25" value="2.5" aria-label="Simulation speed"></label>
+      <fieldset><legend>Gait</legend><label><input type="radio" name="gait" value="creep"> Creep</label><label><input type="radio" name="gait" value="trot" checked> Trot</label></fieldset>
       <fieldset class="tog"><legend>Body</legend><label><input type="checkbox" id="lvl"> Level the body</label><label><input type="checkbox" id="tall"> Tall stance</label><button type="button" id="reset">Reset</button></fieldset>
       <fieldset class="venoms"><legend>Choose your venom</legend><label class="vn" style="--sw:linear-gradient(135deg,#151311,#e6e0d6)"><input type="radio" name="venom" value="stock" checked aria-label="Black and white"><i></i></label><label class="vn" style="--sw:linear-gradient(135deg,#f6f6f3,#e5342a)"><input type="radio" name="venom" value="white" aria-label="White and red"><i></i></label><label class="vn" style="--sw:linear-gradient(135deg,#b3141a,#e3b04a)"><input type="radio" name="venom" value="iron" aria-label="Red and gold"><i></i></label><label class="vn" style="--sw:linear-gradient(135deg,#050507,#4f86ff)"><input type="radio" name="venom" value="symbiote" aria-label="Black and blue"><i></i></label><label class="vn" style="--sw:linear-gradient(135deg,#c4121c,#0d6b2f)"><input type="radio" name="venom" value="xmas" aria-label="Red and green"><i></i></label></fieldset>
     </div>
@@ -77,7 +92,7 @@
 
   <div class="results-notes">
     <div><b>Turning</b><span><kbd>A</kbd>/<kbd>D</kbd> alone turn on the spot. Hold <kbd>W</kbd> with them to arc while moving; <kbd>Q</kbd>/<kbd>E</kbd> also spot-turn.</span></div>
-    <div><b>Terrain</b><span>Slope, stairs and gravel are height functions. The body tilts with the ground; “level” holds it flat as far as the legs reach (about 6°).</span></div>
+    <div><b>The course</b><span>Explore the map and find every sample beacon: look for the faint orange glow. They fly to you when you are close. The clock stops on the last one. The body tilts with the ground; “level” holds it flat as far as the legs reach (about 6°).</span></div>
     <div><b>Not the real thing</b><span>Gait timing is simplified and speeds are not to scale. For contacts, servo torque and IMU, see the <a href="simulation-results.html">MuJoCo results</a>.</span></div>
   </div>
 </main>
@@ -88,6 +103,6 @@
 </div></footer>
 
 <noscript><div class="wrap"><p>This page needs JavaScript.</p></div></noscript>
-<script type="module">import { initChrome } from "./js/ui.js?v=141"; initChrome(); import("./js/play.js?v=146").then((m) => m.init()).catch((e) => { const m = document.querySelector("#play-stage .msg"); if (m) m.textContent = "Could not start: " + e.message; });</script>
+<script type="module">import { initChrome } from "./js/ui.js?v=150"; initChrome(); import("./js/play.js?v=185").then((m) => m.init()).catch((e) => { const m = document.querySelector("#play-stage .msg"); if (m) m.textContent = "Could not start: " + e.message; });</script>
 </body>
 </html>

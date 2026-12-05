@@ -60,9 +60,10 @@ export function lazyLegView(el, cb) {
 
 /** Shared page chrome: ambient background glow, sticky section highlight, scroll reveals, hero parallax. */
 export function initChrome(revealSelector = "header.top .wrap > *, main section > *") {
+  try { const pl = document.querySelector(".site-nav .nav-play"); if (pl && !pl.classList.contains("on") && !localStorage.getItem("venomPlayed")) pl.classList.add("nudge"); } catch {}   // pulse until Play has been opened once
   if (!window.__pet && /(^|\/)(index\.html)?$/.test(location.pathname)) {      // the pets live on the home page only
     window.__pet = true;
-    import("./pet.js?v=143").then((m) => m.initPet()).catch((e) => console.error("pet", e));
+    import("./pet.js?v=146").then((m) => m.initPet()).catch((e) => console.error("pet", e));
   }
   // autoplay videos load and play only while on screen (they used to all download at page load)
   const vids = [...document.querySelectorAll("video[data-autoplay], video[autoplay]")];

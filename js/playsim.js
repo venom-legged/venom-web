@@ -43,6 +43,12 @@ function vnoise(x, y, seed) {                             // smooth value noise 
   return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
 }
 
+export function fbm(x, y, seed, oct = 4) {                // fractal value noise in 0..1: each octave twice as fine and half as strong
+  let a = 0.5, f = 1, sum = 0, norm = 0;
+  for (let i = 0; i < oct; i++) { sum += a * vnoise(x * f, y * f, seed + i * 7); norm += a; a *= 0.5; f *= 2; }
+  return sum / norm;
+}
+
 export const TERRAINS = {
   flat:   { name: "Flat", param: null },
   slope:  { name: "Slope", param: { label: "Slope (°)", min: 3, max: 25, step: 1, value: 12 } },
@@ -51,6 +57,34 @@ export const TERRAINS = {
   blocks: { name: "Blocks", param: { label: "Block height (cm)", min: 1, max: 8, step: 0.5, value: 4 } },
   hill:   { name: "Hill", param: { label: "Bump height (cm)", min: 0, max: 6, step: 0.5, value: 3 } },
   gravel: { name: "Gravel", param: { label: "Rock height (cm)", min: 1, max: 10, step: 0.5, value: 8 } },
+  course: { name: "Course", param: null },
+};
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** The exploration map: a round arena (radius R, centred on the start) with a terrain zone in each direction, and coins to find. */
+export const COURSE = {
+  R: 700,
+  zones: [                                                              // detail areas: x, y, radius (cm), minimap colour
+    { id: "steps",  x: 300,  y: -60,  r: 104, c: "#e8a33d" },
+    { id: "gravel", x: 200,  y: 260,  r: 92,  c: "#9a8f84" },
+    { id: "bumps",  x: -60,  y: 330,  r: 92,  c: "#58b86a" },
+    { id: "blocks", x: -300, y: 220,  r: 85,  c: "#c4583f" },
+    { id: "hill",   x: -330, y: -120, r: 120, c: "#7a6bd6" },
+    { id: "ripple", x: -220, y: -330, r: 85,  c: "#3fb0c4" },
+    { id: "rocks",  x: 60,   y: -360, r: 92,  c: "#8d8d8d" },
+    { id: "cone",   x: 330,  y: -260, r: 92,  c: "#d86aa8" },
+  ],
+  mountains: [                                                          // x, y, height, spread (cm): big and gentle enough to climb
+    { x: 520,  y: 250,  h: 95,  s: 190 }, { x: -260, y: 540,  h: 110, s: 210 }, { x: -560, y: -330, h: 85, s: 180 },
+    { x: 200,  y: -560, h: 100, s: 200 }, { x: -100, y: 620,  h: 70,  s: 170 }, { x: 560,  y: -120, h: 60, s: 150 },
+    { x: -520, y: 60,   h: -40, s: 150 }, { x: 150,  y: 0,    h: -38, s: 170 }, { x: -140, y: -180, h: -36, s: 160 }, { x: 420, y: -420, h: -34, s: 150 },
+  ],
+  water: -6,                                                            // lake surface height (cm)
+  lakes: [{ x: -440, y: 400, r: 70 }, { x: -110, y: -540, r: 65 }, { x: 430, y: 90, r: 60 }],   // the robot cannot enter these
+  coins: [                                                              // x, y, name: zone centres and mountain tops
+    [300, -60, "Stair Mound"], [-60, 330, "Rolling Bumps"], [-330, -120, "Long Hill"], [60, -360, "Rock Field"],
+    [330, -260, "Cone Peak"], [520, 250, "East Ridge"], [-260, 540, "North Massif"], [200, -560, "South Summit"],
+  ],
+
 };
 export const TERRAIN_START = 45;                          // the rough part starts this far ahead (cm)
 
@@ -67,6 +101,36 @@ export function terrainHeight(kind, p, x, y) {
       const f = Math.min(1, (d + 10) / 40);
       const n = 0.6 * vnoise(x / 15, y / 15, 3) + 0.4 * vnoise(x / 7, y / 7, 9);
       return p * f * Math.max(0, (n - 0.25) / 0.75);
+    }
+    case "course": {
+      // rolling ground everywhere (fractal noise), mountains and valleys with rough, ridged flanks, and the eight areas laid on top
+      let h = 18 * (fbm(x / 190, y / 190, 31, 4) - 0.45) + 1.2 * fbm(x / 9, y / 9, 61, 2);
+      const rough = 0.7 + 0.6 * fbm(x / 70, y / 70, 41, 3), crag = fbm(x / 24, y / 24, 51, 3) - 0.5;
+      for (const m of COURSE.mountains) {
+        const dx = x - m.x, dy = y - m.y, g = Math.exp(-(dx * dx + dy * dy) / (m.s * m.s));
+        if (g > 0.002) h += m.h * g * rough + (m.h > 0 ? 9 : 3) * g * crag;
+      }
+      h *= ss(40, 130, Math.hypot(x, y));                                                            // the start is flat
+      const warp = 16 * (vnoise(x / 38, y / 38, 71) - 0.5);                                          // ragged edges, so areas melt into the land
+      for (const z of COURSE.zones) {
+        const d = Math.hypot(x - z.x, y - z.y) + warp; if (d >= z.r) continue;
+        const w = 1 - ss(z.r - 40, z.r, d);                                                          // wide, soft edge
+        switch (z.id) {
+          case "steps": h += 4 * Math.min(6, Math.floor((z.r - 14 - d) / 15) + 1) * (d < z.r - 14 ? 1 : 0) * Math.min(1, w * 2.2); break;
+          case "gravel": case "rocks": { const n = 0.55 * fbm(x / 15, y / 15, z.id === "rocks" ? 21 : 3, 2) + 0.45 * fbm(x / 7, y / 7, 9, 2); h += 6 * w * Math.max(0, (n - 0.35) / 0.65); break; }
+          case "bumps": h += 7 * w * fbm(x / 20, y / 20, 5, 3); break;
+          case "blocks": h += 3.5 * w * Math.round(hash(Math.floor(x / 12), Math.floor(y / 12), 7) * 2) / 2; break;
+          case "hill": h += (20 * ss(0, 1, 1 - d / z.r) + 3 * fbm(x / 16, y / 16, 11, 3)) * w; break;
+          case "ripple": h += 3.4 * w * (0.5 + 0.5 * Math.sin(x / 7 + 2 * fbm(x / 40, y / 40, 81, 2)) * Math.sin(y / 7)); break;
+          case "cone": h += 18 * Math.pow(1 - d / z.r, 1.3) * w + 2 * w * fbm(x / 14, y / 14, 91, 2); break;
+        }
+      }
+      for (const l of COURSE.lakes) {                                                                  // basins: the land dips to a bowl below the water line
+        const d = Math.hypot(x - l.x, y - l.y); if (d >= l.r + 50) continue;
+        const bed = COURSE.water - 3 - 12 * (1 - Math.min(1, (d / l.r) ** 2)), w = 1 - ss(l.r - 10, l.r + 50, d);
+        h = h * (1 - w) + bed * w;
+      }
+      return h;
     }
     default: return 0;
   }

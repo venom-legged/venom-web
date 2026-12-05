@@ -94,9 +94,9 @@ export function buildRobot(T, names, { trunkOpacity = 1, legColor = ORANGE } = {
 }
 
 /** Renderer + camera + orbit controls in element `el`; renders on demand (and every frame while `animate` returns true). */
-export function makeStage(el, { camPos, target, fov = 38, size = 400, radius = 0 }) {
+export function makeStage(el, { camPos, target, fov = 38, size = 400, radius = 0, maxPR = 2 }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, maxPR)); renderer.setClearColor(0x000000, 0);
   el.querySelector(".msg")?.remove();
   const cv = renderer.domElement;
   cv.tabIndex = 0; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Interactive 3D view: drag to orbit, scroll or pinch to zoom, arrow keys to pan.");
@@ -132,16 +132,18 @@ export function makeStage(el, { camPos, target, fov = 38, size = 400, radius = 0
   controls.addEventListener("change", () => (api.dirty = true));
   new IntersectionObserver((e) => { api.visible = e[0].isIntersecting; if (api.visible) { api.dirty = true; last = performance.now(); } }).observe(el);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => (api.dirty = true));
-  let last = performance.now(), cost = 0, slow = 0, pr = Math.min(devicePixelRatio || 1, 2);
+  let last = performance.now(), lastDraw = 0, cost = 0, slow = 0, pr = Math.min(devicePixelRatio || 1, maxPR);
   (function loop(now) {
     requestAnimationFrame(loop);
     if (!api.visible) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    let moving = api.animate ? api.animate(dt) : false;
-    for (const t of api.tickers) if (t(dt)) moving = true;
+    let moving = api.animate ? api.animate(dt) : false, ambient = false;
+    for (const t of api.tickers) if (t(dt)) ambient = true;
     const damping = controls.update();
-    if (api.dirty || moving || damping) {
-      const t0 = performance.now(); renderer.render(scene, camera); api.dirty = false;
+    // only ambient things (snow, dust, the slow orbit) are moving: draw at half rate to save power
+    const calm = api.throttleAmbient && ambient && !moving && !api.dirty && (!damping || api.ambientOnly);
+    if ((api.dirty || moving || ambient || damping) && !(calm && now - lastDraw < 30)) {
+      lastDraw = now; const t0 = performance.now(); renderer.render(scene, camera); api.dirty = false;
       // adaptive resolution: if frames get slow, render fewer pixels; recover when there is headroom
       cost = cost * 0.9 + (performance.now() - t0) * 0.1; if (dt > 0.03) slow++; else slow = Math.max(0, slow - 1);
       if (slow > 12 && pr > 1) { pr = Math.max(1, pr - 0.25); renderer.setPixelRatio(pr); resize(); slow = 0; }

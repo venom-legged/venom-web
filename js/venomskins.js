@@ -378,15 +378,36 @@ function makeDeck(kind) {
 // A skin gives: material per part class, foot material, optional `extras(ctx)` that adds meshes/lights and returns an update(t, dt).
 
 // light snowfall around the robot (Christmas)
-function snowFall({ sim }) {
-  const N = 650, pos = new Float32Array(N * 3), vel = new Float32Array(N), ph = new Float32Array(N);
-  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 130; pos[i * 3 + 1] = (Math.random() - 0.5) * 130; pos[i * 3 + 2] = Math.random() * 75; vel[i] = 4 + Math.random() * 6; ph[i] = Math.random() * 6.28; }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTexture(), size: 0.9, transparent: true, opacity: 0.9, depthWrite: false, color: 0xeaf3ff, sizeAttenuation: true }));
-  pts.frustumCulled = false;
+function snowFall({ stage }) {
+  // world-fixed snow, animated on the GPU: flakes live in a big box around where the camera looks, so zooming out still shows snow
+  // and driving does not carry the snow along (a flake only moves when it falls or drifts)
+  const N = 1400, BOX = [640, 640, 200], pos = new Float32Array(N * 3), seed = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = Math.random() * BOX[0]; pos[i * 3 + 1] = Math.random() * BOX[1]; pos[i * 3 + 2] = Math.random() * BOX[2];
+    seed[i * 3] = 5 + Math.random() * 7; seed[i * 3 + 1] = Math.random() * 6.28; seed[i * 3 + 2] = 0.7 + Math.random() * 0.9;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("aS", new THREE.BufferAttribute(seed, 3));
+  const u = { uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(...BOX) }, uPx: { value: 400 } };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: u, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uT, uPx; uniform vec3 uC, uBox; attribute vec3 aS; varying float vA;
+      void main() {
+        vec3 p = position; p.z -= uT * aS.x; p.x += sin(uT * 0.8 + aS.y) * 4.0; p.y += cos(uT * 0.6 + aS.y) * 3.0;
+        vec3 o = uC - uBox * 0.5; vec3 w = o + mod(p - o, uBox);
+        vec3 e = abs((w - uC) / uBox);
+        vA = (1.0 - smoothstep(0.38, 0.5, e.x)) * (1.0 - smoothstep(0.38, 0.5, e.y)) * (1.0 - smoothstep(0.4, 0.5, e.z));
+        vec4 mv = modelViewMatrix * vec4(w, 1.0);
+        gl_PointSize = clamp(aS.z * uPx / max(1.0, -mv.z), 1.0, 6.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `varying float vA; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(0.92, 0.95, 1.0, vA * 0.85 * (1.0 - smoothstep(0.2, 0.5, d))); if (gl_FragColor.a < 0.01) discard; }`,
+  });
+  const pts = new THREE.Points(g, mat); pts.frustumCulled = false;
+  let tt = 0;
   return { group: new THREE.Group(), nodes: [], scene: [pts], update(t, dt) {
-    for (let i = 0; i < N; i++) { const k = i * 3; pos[k + 2] -= vel[i] * dt; pos[k] += Math.sin(t * 0.8 + ph[i]) * 0.1; pos[k + 1] += Math.cos(t * 0.6 + ph[i]) * 0.06; if (pos[k + 2] < 0) pos[k + 2] = 75; }
-    g.attributes.position.needsUpdate = true; pts.position.set(sim.x, sim.y, sim.height ? sim.height(sim.x, sim.y) : 0);
+    tt += dt; u.uT.value = tt;
+    const c = stage.controls.target; u.uC.value.set(c.x, c.y, c.z + 50);
+    u.uPx.value = stage.renderer.domElement.height / (2 * Math.tan(stage.camera.fov * Math.PI / 360)) * 0.8;
   } };
 }
 
@@ -890,7 +911,7 @@ export function createSkins({ stage, robot, T, sim }) {
         const sets = S.makeParts ? S.makeParts(U) : S.parts;
         const mats = {}; const get = (cls) => (mats[cls] ??= (() => { const m = sets[cls](); if (S.smooth) m.flatShading = false; return S.imp ? imperfect(m, S.imp) : m; })());
         built[id] = { get, foot: S.imp ? imperfect(typeof S.foot === "function" ? S.foot(U) : S.foot, S.imp * 0.6) : (typeof S.foot === "function" ? S.foot(U) : S.foot) };
-        const ctx = { trunkBox, feet, legs: robot.legs, trunk: robot.trunk, THREE, sim, robot, U };
+        const ctx = { trunkBox, feet, legs: robot.legs, trunk: robot.trunk, THREE, sim, robot, U, stage };
         const joints = []; for (const n of LEGS) { const L = robot.legs[n]; joints.push(L.hip, L.femur, L.tibia); }
         const before = joints.map((j) => new Set(j.children));
         const ex = merge([S.extras?.(ctx), S.fine?.(ctx), S.deck?.(ctx), S.weather?.(ctx), S.det ? makeDetails(ctx, S.det) : null]);
