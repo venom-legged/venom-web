@@ -43,7 +43,7 @@ export const GAITS = [
     sim: [S("sim_turn", "Creep turn, left", "Turn")],
     notes: [
       ["Hardware", "Creep turn on a rough floor, the inner legs taking shorter strides. Cycle ≈ 3.9 s."],
-      ["Simulation", "Creep turn left at the default turn factor 0.5. Cycle 3.0 s, 2.0 cm/s forward, 1.0 °/s of heading."],
+      ["Simulation", "Creep turn left at the default turn factor 0.5. Cycle 3.0 s, 2.0 cm/s forward, 1.0 °/s of heading. With the 2019 step delay of 0.25 s and the latency calibration, the cycle is 3.84 s."],
     ],
   },
   {
@@ -69,8 +69,8 @@ export const GAITS = [
     real: [R("payload_a", "Outdoors, board on top", 16, "Payload")],
     sim: [S("sim_payload", "Creep, 0.44 kg virtual payload", "Payload"), S("sim_creep", "Creep, no payload", "Bare")],
     notes: [
-      ["Hardware", "Dark leg covers, balloon feet and a payload board: battery 350 g, Jetson with wiring and regulator 180 g, fasteners and mast 80 g, about 0.61 kg. Creep cycle about 4.8 s, timed from one leg over three swings (the camera is handheld, so whole-frame motion is ambiguous)."],
-      ["Simulation", "A 0.44 kg virtual payload on top brings the simulation to the real robot's 1.82 kg. Cycle 3.0 s (3.24 s with the latency calibration), 2.2 cm/s, peak tilt 0.9°."],
+      ["Hardware", "Dark leg covers, balloon feet and a payload board: battery 350 g, Jetson with wiring and regulator 180 g, fasteners and mast 80 g, about 0.61 kg. Creep cycle about 4.8 s, timed from one leg over three swings; the gait was slowed on purpose for this run."],
+      ["Simulation", "A 0.44 kg virtual payload on top brings the simulation to the real robot's 1.82 kg. Cycle 3.0 s (3.24 s with the latency calibration), 2.2 cm/s, peak tilt 0.9°. A step delay of 0.33 s gives the robot's 4.8 s."],
     ],
   },
 ];

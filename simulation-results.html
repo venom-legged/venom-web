@@ -51,18 +51,18 @@
   <section id="results" class="sim-part">
   <div class="sim-block" id="verdict">
     <div class="sim-head"><span class="step-tag">Verdict</span><h2>Does the sim predict the robot?</h2>
-      <p>Mostly yes for timing and mass. Not yet for loaded walking.</p></div>
+      <p>Mostly yes for timing and mass, once the sim runs the robot's 2019 gait settings.</p></div>
     <div class="score">
       <div class="sc-row"><i></i><b>Trot timing</b><span>After calibrating servo latency</span><em>1.69 s vs 1.73 s</em></div>
       <div class="sc-row"><i></i><b>Total mass</b><span>Model weighed against the real robot</span><em>1.82 = 1.82 kg</em></div>
       <div class="sc-row"><i></i><b>Tilt on a 15° ramp</b><span>Sim only: levelling lowers peak tilt in all 160 runs</span><em>8–12° vs 19°</em></div>
-      <div class="sc-row"><i class="a"></i><b>Creep turn timing</b><span>Latency closes part of the gap</span><em>3.2 s vs 3.9 s</em></div>
-      <div class="sc-row"><i class="a"></i><b>Creep timing</b><span>Real clips scatter too much to pin down (15 clips)</span><em>2.4–6.0 s</em></div>
-      <div class="sc-row"><i class="r"></i><b>Walking with payload</b><span>Real robot is slower; one leg timed over three swings</span><em>3.24 s vs 4.8 s</em></div>
+      <div class="sc-row"><i></i><b>Creep turn timing</b><span>With the 2019 step delay (0.25 s)</span><em>3.84 s vs 3.93 s</em></div>
+      <div class="sc-row"><i class="a"></i><b>Creep timing</b><span>Real clips spread widely, likely because the step delay changed between tests (15 clips)</span><em>2.4–6.0 s</em></div>
+      <div class="sc-row"><i class="a"></i><b>Walking with payload</b><span>Slowed on purpose for this run; a 0.33 s step delay reproduces it</span><em>4.80 s vs 4.8 s</em></div>
     </div>
     <div class="verdict">
       <div class="v-ok"><b>Transfers</b><span>Gait timing, mass, and which gaits climb. Same controller code.</span></div>
-      <div class="v-no"><b>Not yet</b><span>Loaded walking is slower on hardware for a reason the sim does not model, and the payload limit is untested.</span></div>
+      <div class="v-no"><b>Not yet</b><span>The payload limit is untested, and the step delay used in each 2019 clip was not recorded.</span></div>
       <div class="v-next"><b>Next</b><span>Log the IMU on a real ramp, and walk with 1–3 kg to find the true limit.</span></div>
     </div>
   </div>
@@ -79,7 +79,7 @@
 
   <div class="sim-block" id="calibration">
     <div class="sim-head"><span class="step-tag">Calibration</span><h2>Closing the timing gap</h2>
-      <p>Adding a servo write latency to the sim moves cycle times toward the footage. The latency is one value tuned to match the footage, not measured on the robot.</p></div>
+      <p>Two settings close the gap. Servo write latency is one value tuned to the trot footage, not measured on the robot. The creep's step delay, the pause after each lift, swing and drop, was 0.25 s in the 2019 code; the sim had been running 0.2 s, set during the rebuild. The creep is open-loop, so its cycle comes from these settings, not from the physics.</p></div>
     <div class="cal">
       <div class="cal-row"><span>Trot</span><div class="cal-bars">
         <div class="cal-bar"><i style="--w:32%"></i><b>Sim 1.50 s</b></div>
@@ -87,14 +87,16 @@
         <div class="cal-bar real"><i style="--w:38%"></i><b>Real 1.73 s</b></div></div></div>
       <div class="cal-row"><span>Creep turn</span><div class="cal-bars">
         <div class="cal-bar"><i style="--w:64%"></i><b>Sim 3.00 s</b></div>
-        <div class="cal-bar after"><i style="--w:69%"></i><b>Calibrated 3.24 s</b></div>
+        <div class="cal-bar after"><i style="--w:69%"></i><b>+ latency 3.24 s</b></div>
+        <div class="cal-bar after"><i style="--w:82%"></i><b>+ 2019 step delay 3.84 s</b></div>
         <div class="cal-bar real"><i style="--w:84%"></i><b>Real 3.93 s</b></div></div></div>
       <div class="cal-row"><span>Creep</span><div class="cal-bars">
         <div class="cal-bar"><i style="--w:64%"></i><b>Sim 3.0 s</b></div>
+        <div class="cal-bar after"><i style="--w:82%"></i><b>+ latency, 2019 step delay 3.84 s</b></div>
         <div class="cal-bar real"><i style="--w:90%"></i><b>Real median 4.2 s (2.4–6.0)</b></div></div></div>
     </div>
     <div class="cal-key"><span class="k-a">Calibrated sim</span><span class="k-r">Real footage</span></div>
-    <p class="rob-note">Cycle times come from autocorrelation of footage motion, checked against sim clips with known timing. Real creep clips are weakly periodic, so that gap stays unresolved.</p>
+    <p class="rob-note">Cycle times come from autocorrelation of footage motion, checked against sim clips with known timing. The handheld payload clip was timed by following one leg over three swings. Real creep clips spread widely, likely because the step delay was changed between tests.</p>
   </div>
   <div class="sim-block" id="robust">
     <div class="sim-head"><span class="step-tag">Robustness</span> <span class="only-sim" title="No hardware data in this section">Simulation only</span><h2>How fragile is it?</h2>
@@ -144,7 +146,7 @@
 </div></footer>
 
 
-<script type="module" src="./js/simulation-results.js?v=143"></script>
+<script type="module" src="./js/simulation-results.js?v=144"></script>
 <script type="module">import("./js/mascot.js?v=144").then((m) => m.initMascot("results")).catch((e) => console.error("mascot", e));</script>
 </body>
 </html>
