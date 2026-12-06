@@ -21,7 +21,7 @@ const photoViews = {
     real: "assets/img/real_front.jpg",
     sim: "assets/img/sim_front.jpg",
     capReal: "Acrylic sandwich chassis + rubber balloon feet",
-    capSim: "CAD STL meshes + calibrated contact model",
+    capSim: "CAD STL meshes + estimated contact model",
   },
   top: {
     real: "assets/img/real_top.jpg",
