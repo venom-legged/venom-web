@@ -51,18 +51,18 @@
   <section id="results" class="sim-part">
   <div class="sim-block" id="verdict">
     <div class="sim-head"><span class="step-tag">Verdict</span><h2>Does the sim predict the robot?</h2>
-      <p>Mostly yes for timing and mass. The one loaded-walking clip is too shaky to judge.</p></div>
+      <p>Mostly yes for timing and mass. Not yet for loaded walking.</p></div>
     <div class="score">
       <div class="sc-row"><i></i><b>Trot timing</b><span>After calibrating servo latency</span><em>1.69 s vs 1.73 s</em></div>
       <div class="sc-row"><i></i><b>Total mass</b><span>Model weighed against the real robot</span><em>1.82 = 1.82 kg</em></div>
       <div class="sc-row"><i></i><b>Tilt on a 15° ramp</b><span>Sim only: levelling lowers peak tilt in all 160 runs</span><em>8–12° vs 19°</em></div>
       <div class="sc-row"><i class="a"></i><b>Creep turn timing</b><span>Latency closes part of the gap</span><em>3.2 s vs 3.9 s</em></div>
       <div class="sc-row"><i class="a"></i><b>Creep timing</b><span>Real clips scatter too much to pin down (15 clips)</span><em>2.4–6.0 s</em></div>
-      <div class="sc-row"><i class="a"></i><b>Walking with payload</b><span>Handheld footage: too shaky to measure reliably</span><em>3.2 s vs 3.3 or 4.8 s</em></div>
+      <div class="sc-row"><i class="r"></i><b>Walking with payload</b><span>Real robot is slower; one leg timed over three swings</span><em>3.24 s vs 4.8 s</em></div>
     </div>
     <div class="verdict">
       <div class="v-ok"><b>Transfers</b><span>Gait timing, mass, and which gaits climb. Same controller code.</span></div>
-      <div class="v-no"><b>Not yet</b><span>Loaded walking: the one payload clip is too shaky to measure, and the payload limit is untested.</span></div>
+      <div class="v-no"><b>Not yet</b><span>Loaded walking is slower on hardware for a reason the sim does not model, and the payload limit is untested.</span></div>
       <div class="v-next"><b>Next</b><span>Log the IMU on a real ramp, and walk with 1–3 kg to find the true limit.</span></div>
     </div>
   </div>
@@ -144,7 +144,7 @@
 </div></footer>
 
 
-<script type="module" src="./js/simulation-results.js?v=142"></script>
+<script type="module" src="./js/simulation-results.js?v=143"></script>
 <script type="module">import("./js/mascot.js?v=144").then((m) => m.initMascot("results")).catch((e) => console.error("mascot", e));</script>
 </body>
 </html>

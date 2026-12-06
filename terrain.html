@@ -144,7 +144,7 @@
 
 <script type="module">import { initChrome } from "./js/ui.js?v=150"; initChrome(); import("./js/terrain.js?v=141").then((m) => m.init()).catch((e) => { const m = document.querySelector("#tw-stage .msg"); if (m) m.textContent = "Could not start: " + e.message; });</script>
 <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll("video[autoplay]").forEach((v) => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });</script>
-<script type="module">import { mountReality, pick } from "./js/reality.js?v=145"; document.querySelectorAll("[data-reality]").forEach((el) => mountReality(el, pick(el.dataset.reality)));</script>
+<script type="module">import { mountReality, pick } from "./js/reality.js?v=146"; document.querySelectorAll("[data-reality]").forEach((el) => mountReality(el, pick(el.dataset.reality)));</script>
 <script type="module">import("./js/mascot.js?v=144").then((m) => m.initMascot("terrain")).catch((e) => console.error("mascot", e));</script>
 </body>
 </html>

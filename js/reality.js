@@ -69,7 +69,7 @@ export const GAITS = [
     real: [R("payload_a", "Outdoors, board on top", 16, "Payload")],
     sim: [S("sim_payload", "Creep, 0.44 kg virtual payload", "Payload"), S("sim_creep", "Creep, no payload", "Bare")],
     notes: [
-      ["Hardware", "Dark leg covers, balloon feet and a payload board: battery 350 g, Jetson with wiring and regulator 180 g, fasteners and mast 80 g, about 0.61 kg. Handheld camera, so the creep cycle cannot be measured reliably: about 3.3 s or 4.8 s."],
+      ["Hardware", "Dark leg covers, balloon feet and a payload board: battery 350 g, Jetson with wiring and regulator 180 g, fasteners and mast 80 g, about 0.61 kg. Creep cycle about 4.8 s, timed from one leg over three swings (the camera is handheld, so whole-frame motion is ambiguous)."],
       ["Simulation", "A 0.44 kg virtual payload on top brings the simulation to the real robot's 1.82 kg. Cycle 3.0 s (3.24 s with the latency calibration), 2.2 cm/s, peak tilt 0.9°."],
     ],
   },

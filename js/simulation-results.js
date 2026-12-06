@@ -3,4 +3,4 @@ import { initChrome } from "./ui.js";
 
 initChrome("header.tab-head > *, main section > *");
 
-import("./reality.js?v=145").then((m) => { m.mountWall(document.querySelector("[data-wall]")); m.playInView([...document.querySelectorAll(".so-card video")]); m.mountReality(document.querySelector("[data-gaits]"), m.ALL()); });
+import("./reality.js?v=146").then((m) => { m.mountWall(document.querySelector("[data-wall]")); m.playInView([...document.querySelectorAll(".so-card video")]); m.mountReality(document.querySelector("[data-gaits]"), m.ALL()); });
