@@ -69,8 +69,8 @@ export const GAITS = [
     real: [R("payload_a", "Outdoors, board on top", 16, "Payload")],
     sim: [S("sim_payload", "Creep, 0.44 kg virtual payload", "Payload"), S("sim_creep", "Creep, no payload", "Bare")],
     notes: [
-      ["Hardware", "Dark leg covers, balloon feet and a payload board: battery 350 g, Jetson with wiring and regulator 180 g, fasteners and mast 80 g, about 0.61 kg. Creep cycle about 4.8 s, timed from one leg over three swings; the gait was slowed on purpose for this run."],
-      ["Simulation", "A 0.44 kg virtual payload on top brings the simulation to the real robot's 1.82 kg. With the rebuild's settings: cycle 3.0 s, 2.2 cm/s, peak tilt 0.9°. With the July 2019 settings and 12 ms per servo write: 4.32 s."],
+      ["Hardware", "Dark leg covers, balloon feet and a payload board: battery 350 g, Jetson with wiring and regulator 180 g, fasteners and mast 80 g, about 0.61 kg. Creep cycle about 4.8 s, timed from one leg over three swings. Probably slowed on purpose for this run; the setting was never committed."],
+      ["Simulation", "A 0.44 kg virtual payload on top brings the simulation to the real robot's 1.82 kg. With the rebuild's settings: cycle 3.0 s, 2.2 cm/s, peak tilt 0.9°. With the July 2019 settings and 12 ms per servo write: 4.32 s; with a 0.3 s step delay instead of 0.25 s, about 4.8 s."],
     ],
   },
 ];
