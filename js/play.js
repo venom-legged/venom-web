@@ -152,7 +152,7 @@ export async function init() {
     const need = id !== "stock" && !(skins && skins.isBuilt(id));
     if (need) { el.classList.add("loading"); await frame(); await frame(); }          // let the spinner paint before the (blocking) build
     try {
-      if (id !== "stock" && !skins) { const m = await import("./venomskins.js?v=7"); skins ||= m.createSkins({ stage, robot, T, sim }); }
+      if (id !== "stock" && !skins) { const m = await import("./venomskins.js?v=8"); skins ||= m.createSkins({ stage, robot, T, sim }); }
       skins?.apply(want);
     } catch (e) { console.error(e); }
     finally { if (want === id || !(skins && !skins.isBuilt(want))) el.classList.remove("loading"); }

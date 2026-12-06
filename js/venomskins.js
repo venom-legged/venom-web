@@ -8,6 +8,7 @@ import { toCreasedNormals, mergeGeometries } from "../vendor/addons/utils/Buffer
 import { RoomEnvironment } from "../vendor/addons/environments/RoomEnvironment.js";
 import { C } from "./constants.js";
 import { LEGS } from "./playsim.js";
+import { groundFx } from "./groundmesh.js";
 
 const M = C.model;
 // ---------------------------------------------------------------- part classes (from the CAD colours)
@@ -434,7 +435,7 @@ const SKINS = {
     det: { cable: 0x13161b, accent: GOLD, metalAccent: true, led: 0x58e6ff, label: "#e8c15a", decal: "glow" },
     imp: 0.14,
     name: "Iron Venom", desc: "Hot-rod red and gold clearcoat over gunmetal, an arc reactor in the chest and repulsors in the feet.",
-    swatch: "linear-gradient(135deg,#b3141a,#e3b04a)", bg: 0x070a12, fog: 0x070a12, floor: 0x0c1119, grid: 0x1c8aa6, exposure: 0.98, env: 1.1, bloom: 0.55, key: 0xffecd0, rim: 0x6cc8ff,
+    swatch: "linear-gradient(135deg,#b3141a,#e3b04a)", bg: 0x070a12, fog: 0x070a12, floor: 0x0c1119, grid: 0x1c8aa6, exposure: 0.98, env: 1.1, bloom: 0.55, groundGain: 0.35, key: 0xffecd0, rim: 0x6cc8ff,
     parts: {
       white: () => phys(0x980b12, { metalness: 0.85, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04 }),
       metal: () => phys(GOLD, { metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.06 }),
@@ -844,6 +845,7 @@ const SKINS = {
 
 
 const FXSTATE = { surge: 0 };
+const GROUND_CAP = 0.9;   // ground radiance rolls off below the bloom threshold (1.0), so only the robot's lights glow; groundGain evens out a bright skin
 
 // ---------------------------------------------------------------- hook into the Play page's stage and robot
 export { classify };
@@ -904,7 +906,7 @@ export function createSkins({ stage, robot, T, sim }) {
       parts.forEach((p) => { p.mesh.material = p.mat0; p.mesh.geometry = p.orig; });
       feet.forEach((f, i) => (f.material = foot0[i]));
       scene.environment = saved.env; scene.environmentIntensity = saved.envI; renderer.toneMapping = saved.tm; renderer.toneMappingExposure = saved.exp;
-      glowOff(); stageLights.forEach(([l, v]) => (l.intensity = v)); lights.visible = false; el.classList.remove("skinned"); el.style.removeProperty("--skin-bg");
+      glowOff(); stageLights.forEach(([l, v]) => (l.intensity = v)); lights.visible = false; el.classList.remove("skinned"); el.style.removeProperty("--skin-bg"); groundFx.uGain.value = 1; groundFx.uCap.value = 0;
     } else {
       const S = SKINS[id];
       if (!built[id]) {
@@ -927,12 +929,12 @@ export function createSkins({ stage, robot, T, sim }) {
       feet.forEach((f) => (f.material = B.foot));
       if (S.plain) {
         scene.environment = saved.env; scene.environmentIntensity = saved.envI; renderer.toneMapping = saved.tm; renderer.toneMappingExposure = saved.exp;
-        glowOff(); stageLights.forEach(([l, v]) => (l.intensity = v)); lights.visible = false; el.classList.remove("skinned"); el.style.removeProperty("--skin-bg");
+        glowOff(); stageLights.forEach(([l, v]) => (l.intensity = v)); lights.visible = false; el.classList.remove("skinned"); el.style.removeProperty("--skin-bg"); groundFx.uGain.value = 1; groundFx.uCap.value = 0;
       } else {
         scene.environment = envFor(id); scene.environmentIntensity = S.env; scene.environmentRotation.set(Math.PI / 2, 0, 0);
         renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = S.exposure;
         stageLights.forEach(([l, v]) => (l.intensity = v * 0.1)); key.color.setHex(S.key); rim.color.setHex(S.rim); lights.visible = true;
-        glowOn(S.bloom ?? 0.4); el.style.setProperty("--skin-bg", css(S.bg)); el.classList.add("skinned");
+        glowOn(S.bloom ?? 0.4); el.style.setProperty("--skin-bg", css(S.bg)); el.classList.add("skinned"); groundFx.uGain.value = S.groundGain ?? 1; groundFx.uCap.value = GROUND_CAP;
       }
     }
     for (const k in built) { const ex = built[k].ex; if (ex) { ex.group.visible = k === id; ex.scene.forEach((o) => (o.visible = k === id)); ex.nodes.forEach((n) => (n.visible = k === id)); } }

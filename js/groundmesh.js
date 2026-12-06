@@ -7,7 +7,8 @@ const LOW = new THREE.Color(0x9aa3ad), HIGH = new THREE.Color(0xff9a50), tmp = n
 
 /** Shared uniforms for the course ground: contour lines, a faint pattern per area, and a distance fade into the horizon colour. */
 export const groundFx = {
-  uOn: { value: 0 }, uFadeCol: { value: new THREE.Color(0x2a1c1a) }, uFadeNear: { value: 260 }, uFadeFar: { value: 900 },
+  uOn: { value: 0 }, uGain: { value: 1 }, uCap: { value: 0 },          // uGain, uCap: set by a colourway's lighting (venomskins.js)
+  uFadeCol: { value: new THREE.Color(0x2a1c1a) }, uFadeNear: { value: 260 }, uFadeFar: { value: 900 },
   uZ: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uZC: { value: Array.from({ length: 8 }, () => new THREE.Color()) },
 };
 const STOPS = [[-40, 0x34503f], [-5, 0x4a6b4a], [20, 0x5d7050], [42, 0x7d7a6c], [62, 0xa9acae], [80, 0xeef2f6]].map(([h, c]) => [h, new THREE.Color(c)]);
@@ -16,7 +17,7 @@ const PAT = { steps: 1, gravel: 0, bumps: 2, blocks: 3, hill: 4, ripple: 5, rock
 COURSE.zones.forEach((z, i) => { groundFx.uZ.value[i].set(z.x, z.y, z.r, PAT[z.id] ?? 0); groundFx.uZC.value[i].set(z.c); });
 
 const GLSL_PARS = `
-varying vec3 vWPos; uniform float uOn, uFadeNear, uFadeFar; uniform vec3 uFadeCol; uniform vec4 uZ[8]; uniform vec3 uZC[8];
+varying vec3 vWPos; uniform float uOn, uGain, uCap, uFadeNear, uFadeFar; uniform vec3 uFadeCol; uniform vec4 uZ[8]; uniform vec3 uZC[8];
 float ln(float x, float w) { float aa = fwidth(x); w = max(w, aa); return smoothstep(0.5 - w, 0.5, abs(fract(x) - 0.5)); }
 float hexd(vec2 p) { const vec2 s = vec2(1.0, 1.7320508); vec4 hC = floor(vec4(p, p - vec2(0.5, 1.0)) / s.xyxy) + 0.5; vec4 h = vec4(p - hC.xy * s, p - (hC.zw + 0.5) * s);
   vec2 q = dot(h.xy, h.xy) < dot(h.zw, h.zw) ? h.xy : h.zw; return max(dot(abs(q), vec2(0.5, 0.8660254)), abs(q).x); }
@@ -28,6 +29,9 @@ if (uOn > 0.5) {
   vec3 fade = linearToOutputTexel(vec4(uFadeCol, 1.0)).rgb;
   gl_FragColor.rgb = mix(col, fade, smoothstep(uFadeNear, uFadeFar, dist));
 }
+// a colourway relights the scene and adds bloom: keep the ground as bright as under the stock lights, and below the bloom threshold
+gl_FragColor.rgb *= uGain;
+if (uCap > 0.0) { vec3 k = vec3(uCap * 0.6), o = max(gl_FragColor.rgb - k, 0.0); gl_FragColor.rgb = min(gl_FragColor.rgb, k) + (uCap - k) * (1.0 - exp(-o / (uCap - k))); }   // soft shoulder: shading survives, never above uCap
 `;
 
 export function makeGround(sim, stage, { x0 = -260, x1 = 760, y0 = -300, y1 = 300, cell = 2.5 } = {}) {

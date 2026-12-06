@@ -18,11 +18,11 @@ export function jointRings(el, leg, onInput = null) {
   const rings = NAMES.map((name, j) => {
     const [lo, hi] = jointLimits(leg, j);
     const d = document.createElement("div"); d.className = "ring";
-    d.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    d.innerHTML = `<div class="dial"><svg viewBox="0 0 100 100" aria-hidden="true">
       <circle class="trk" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 50 50)"/>
       <circle class="val" cx="50" cy="50" r="40" pathLength="100" stroke-dasharray="0 100" transform="rotate(135 50 50)"/>
-      <circle class="knob" r="4.5" cx="50" cy="50"/></svg>
-      <div class="num"><b>0°</b><span>${name}</span></div><i class="lim">at limit</i>`;
+      <circle class="knob" r="4.5" cx="50" cy="50"/></svg><b class="num">0°</b></div>
+      <span class="nm">${name}</span><i class="lim">at limit</i>`;
     el.appendChild(d);
     const set = (v) => { const [a, b] = [lo, hi]; v = Math.min(b, Math.max(a, Math.round(v * 2) / 2)); onInput(j, v); };
     if (onInput) {
@@ -44,7 +44,7 @@ export function jointRings(el, leg, onInput = null) {
         else if (step) { e.preventDefault(); set(cur + step * (e.shiftKey ? 5 : 1)); }
       });
     }
-    const val = d.querySelector(".val"), knob = d.querySelector(".knob"), b = d.querySelector("b");
+    const val = d.querySelector(".val"), knob = d.querySelector(".knob"), b = d.querySelector(".num");
     let shown = NaN, cur = 0;
     return (v) => {
       if (v === shown) return; shown = v; cur = v; d.setAttribute("aria-valuenow", Math.round(v)); d.setAttribute("aria-valuetext", fmt(v, 0) + " degrees");

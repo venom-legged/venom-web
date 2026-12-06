@@ -441,18 +441,20 @@ header.top h1, header.top .lede, header.top .eyebrow, header.top .links { positi
 
 /* ring gauges */
 .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: .8rem 0; }
-.ring { position: relative; display: grid; justify-items: center; padding: .4rem .2rem .2rem; border-radius: 22px; background: rgba(30,27,25,.62); box-shadow: 0 0 0 1px var(--glass-edge); }
-.ring svg { width: min(100%, 118px); height: auto; overflow: visible; }
+.ring { position: relative; display: flex; flex-direction: column; align-items: center; padding: .5rem .3rem .55rem; border-radius: 22px; background: rgba(30,27,25,.62); box-shadow: 0 0 0 1px var(--glass-edge); }
+.ring .dial { position: relative; width: min(100%, 118px); }
+.ring svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ring circle { fill: none; stroke-linecap: round; }
 .ring .trk { stroke: rgba(255,255,255,.12); stroke-width: 6; }
 .ring .val { stroke: var(--a); stroke-width: 6; transition: stroke-dasharray .35s cubic-bezier(.2,.7,.2,1); filter: drop-shadow(0 0 5px rgba(255,106,34,.55)); }
 .ring .knob { fill: #fff; stroke: none; filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); transition: cx .35s cubic-bezier(.2,.7,.2,1), cy .35s cubic-bezier(.2,.7,.2,1); }
-.ring .num { position: absolute; top: 34%; left: 0; right: 0; text-align: center; line-height: 1.15; }
-.ring .num b { display: block; font-size: 1.15rem; font-weight: 300; font-variant-numeric: tabular-nums; }
-.ring .num span { font-size: .68rem; color: var(--muted); letter-spacing: .04em; }
-.ring .lim { visibility: hidden; font-style: normal; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--bad); margin: -.1rem 0 .3rem; }
+.ring .num { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); text-align: center; line-height: 1; }
+.ring .num { font-size: 1.15rem; font-weight: 300; font-variant-numeric: tabular-nums; }
+.ring .nm, .ring .lim { margin-top: -.55em; font-size: .68rem; line-height: 1.2; letter-spacing: .04em; white-space: nowrap; }   /* in the arc's open gap */
+.ring .nm { color: var(--muted); }
+.ring .lim { display: none; font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--bad); }
 .ring.hit .val { stroke: var(--bad); filter: drop-shadow(0 0 5px rgba(255,26,26,.6)); }
-.ring.hit .lim { visibility: visible; }
+.ring.hit .lim { display: block; } .ring.hit .nm { display: none; }
 .rnote { font-size: .8rem; color: var(--muted); margin: .2rem .4rem .4rem; min-height: 1.4em; } .rnote.bad { color: var(--bad); }
 #s1 .card .rings { margin: .2rem 0 0; }
 
@@ -468,7 +470,7 @@ header.top h1, header.top .lede, header.top .eyebrow, header.top .links { positi
 .tk-joint { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
 .tk-joint i { width: 2px; border-radius: 2px; background: rgba(255,255,255,.28); height: 16%; transition: height .4s cubic-bezier(.2,.7,.2,1), background-color .3s; }
 .tk-joint i.hot { background: var(--a); } .tk-joint i.hit { background: var(--bad); }
-@media (max-width: 520px) { .rings { gap: .4rem; } .ring .num b { font-size: .95rem; } .tk-bars { gap: 6px; } }
+@media (max-width: 520px) { .rings { gap: .4rem; } .ring .num { font-size: .95rem; } .tk-bars { gap: 6px; } }
 
 /* pad: flat orange so the two dot states read clearly */
 .padwrap { background: linear-gradient(160deg, #f96a1c, #ee5410); }
@@ -487,11 +489,11 @@ header.top h1, header.top .lede, header.top .eyebrow, header.top .links { positi
 
 /* gauges floating over the 3D view */
 .stage .rings.overlay { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: .5rem; margin: 0; pointer-events: none; }
-.stage .rings.overlay .ring { width: 104px; padding: .35rem .2rem .1rem; border-radius: 20px; background: rgba(14,12,11,.5); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35); }
-.stage .rings.overlay .ring svg { width: 76px; }
-.stage .rings.overlay .ring .num { top: 28%; } .stage .rings.overlay .ring .num b { font-size: .95rem; } .stage .rings.overlay .ring .num span { font-size: .6rem; }
-.stage .rings.overlay .ring .lim { font-size: .58rem; margin: -.2rem 0 .25rem; visibility: hidden; }
-@media (max-width: 520px) { .stage .rings.overlay { gap: .3rem; bottom: 8px; } .stage .rings.overlay .ring { width: 84px; } .stage .rings.overlay .ring svg { width: 60px; } }
+.stage .rings.overlay .ring { width: 104px; padding: .45rem .2rem .45rem; border-radius: 20px; background: rgba(14,12,11,.5); box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35); }
+.stage .rings.overlay .ring .dial { width: 76px; }
+.stage .rings.overlay .ring .num { font-size: .95rem; } .stage .rings.overlay .ring .nm, .stage .rings.overlay .ring .lim { font-size: .6rem; }
+
+@media (max-width: 520px) { .stage .rings.overlay { gap: .3rem; bottom: 8px; } .stage .rings.overlay .ring { width: 84px; } .stage .rings.overlay .ring .dial { width: 60px; } }
 
 /* tunable gauges */
 #s3 .duo { display: block; }
